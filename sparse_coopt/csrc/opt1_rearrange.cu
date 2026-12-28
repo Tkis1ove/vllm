@@ -67,7 +67,7 @@ __global__ void bishe_compute_global_topk_slots_kernel(
     const int bs_shift = pow2_bs ? (__ffs(block_size) - 1) : 0;
     const int bs_mask = block_size - 1;
 
-    __shared__ int32_t s_slots[512];
+    __shared__ int32_t s_slots[SORT_SLOTS ? 512 : 1];
     __shared__ int warp_sums[8];
     int local_count = 0;
 
@@ -76,7 +76,7 @@ __global__ void bishe_compute_global_topk_slots_kernel(
         #pragma unroll
         for (int p = 0; p < 2; ++p) {
             int i = tid + p * 256;
-            int idx = __ldg(src_row + i);
+            int idx = valid_tok ? __ldg(src_row + i) : -1;
             int32_t slot = -1;
             if (idx >= 0) {
                 int bidx = pow2_bs ? (idx >> bs_shift) : (idx / block_size);
@@ -121,7 +121,7 @@ __global__ void bishe_compute_global_topk_slots_kernel(
                 int out[4];
                 #pragma unroll
                 for (int j = 0; j < 4; ++j) {
-                    int idx = vals[j];
+                    int idx = valid_tok ? vals[j] : -1;
                     if (idx >= 0) {
                         int bidx = pow2_bs ? (idx >> bs_shift) : (idx / block_size);
                         int boff = pow2_bs ? (idx & bs_mask) : (idx % block_size);
@@ -136,7 +136,7 @@ __global__ void bishe_compute_global_topk_slots_kernel(
             }
         } else {
             for (int i = tid; i < topk; i += 128) {
-                int idx = src_row[i];
+                int idx = valid_tok ? src_row[i] : -1;
                 if (idx >= 0) {
                     int bidx = pow2_bs ? (idx >> bs_shift) : (idx / block_size);
                     int boff = pow2_bs ? (idx & bs_mask) : (idx % block_size);

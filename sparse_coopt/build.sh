@@ -8,8 +8,8 @@ OUT_SO="${OUT_DIR}/libvllm_sparse_coopt.so"
 
 mkdir -p "${OUT_DIR}"
 
-echo "[build] Compiling libvllm_sparse_coopt.so for ${ARCH}..."
-nvcc -O3 -std=c++17 --use_fast_math -arch="${ARCH}" \
+echo "[build] Compiling libvllm_sparse_coopt.so for ${ARCH} (strict IEEE/BF16, no --use_fast_math)..."
+nvcc -O3 -std=c++17 -arch="${ARCH}" \
   -Xcompiler -fPIC -shared \
   "${SCRIPT_DIR}/csrc/opt1_rearrange.cu" \
   "${SCRIPT_DIR}/csrc/opt2_candidate.cu" \

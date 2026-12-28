@@ -118,7 +118,7 @@ __global__ void bishe_fused_remap_and_kv_slots_kernel(
         const int bs_shift = pow2_bs ? (__ffs(block_size) - 1) : 0;
         const int bs_mask = block_size - 1;
 
-        __shared__ int32_t s_slots[512];
+        __shared__ int32_t s_slots[SORT_SLOTS ? 512 : 1];
         __shared__ int warp_sums[8];
         int local_count = 0;
 
@@ -127,7 +127,7 @@ __global__ void bishe_fused_remap_and_kv_slots_kernel(
             #pragma unroll
             for (int p = 0; p < 2; ++p) {
                 int i = tid + p * 256;
-                int c = __ldg(c_row + i);
+                int c = valid_tok ? __ldg(c_row + i) : -1;
                 int32_t pos = -1;
                 int32_t slot = -1;
                 if (c >= 0 && c < width) {
@@ -162,18 +162,44 @@ __global__ void bishe_fused_remap_and_kv_slots_kernel(
                 slot_dst[tid + 256] = s_slots[tid + 256];
             }
         } else {
-            // 128 threads, vectorized int4 (4 elems/thread)
-            const int vec_k = topk >> 2;
-            const int4* cv = reinterpret_cast<const int4*>(c_row);
-            int4* sv = reinterpret_cast<int4*>(slot_dst);
-            int4* lv = (local_dst != nullptr) ? reinterpret_cast<int4*>(local_dst) : nullptr;
-            for (int vi = tid; vi < vec_k; vi += 128) {
-                int4 v = cv[vi];
-                int cs[4] = {v.x, v.y, v.z, v.w};
-                int out_s[4], out_l[4];
-                #pragma unroll
-                for (int j = 0; j < 4; ++j) {
-                    int c = cs[j];
+            // 128 threads: vectorized int4 when aligned & topk%4==0, else safe scalar fallback
+            const bool can_vec = ((topk & 3) == 0)
+                && (((uintptr_t)c_row & 15) == 0)
+                && (((uintptr_t)slot_dst & 15) == 0)
+                && (local_dst == nullptr || (((uintptr_t)local_dst & 15) == 0));
+            if (can_vec) {
+                const int vec_k = topk >> 2;
+                const int4* cv = reinterpret_cast<const int4*>(c_row);
+                int4* sv = reinterpret_cast<int4*>(slot_dst);
+                int4* lv = (local_dst != nullptr) ? reinterpret_cast<int4*>(local_dst) : nullptr;
+                for (int vi = tid; vi < vec_k; vi += 128) {
+                    int4 v = cv[vi];
+                    int cs[4] = {v.x, v.y, v.z, v.w};
+                    int out_s[4], out_l[4];
+                    #pragma unroll
+                    for (int j = 0; j < 4; ++j) {
+                        int c = valid_tok ? cs[j] : -1;
+                        int32_t pos = -1, slot = -1;
+                        if (c >= 0 && c < width) {
+                            int32_t blk = __ldg(si_row + (c >> sbk_shift));
+                            pos = ((blk - ks_base) << sbk_shift) | (c & sbk_mask);
+                            if (pos >= 0) {
+                                int bidx = pow2_bs ? (pos >> bs_shift) : (pos / block_size);
+                                int boff = pow2_bs ? (pos & bs_mask) : (pos % block_size);
+                                int bnum = __ldg(bt_row + bidx);
+                                slot = pow2_bs ? ((bnum << bs_shift) | boff) : (bnum * block_size + boff);
+                                local_count++;
+                            }
+                        }
+                        out_l[j] = pos;
+                        out_s[j] = slot;
+                    }
+                    if (lv != nullptr) lv[vi] = make_int4(out_l[0], out_l[1], out_l[2], out_l[3]);
+                    sv[vi] = make_int4(out_s[0], out_s[1], out_s[2], out_s[3]);
+                }
+            } else {
+                for (int i = tid; i < topk; i += 128) {
+                    int c = valid_tok ? __ldg(c_row + i) : -1;
                     int32_t pos = -1, slot = -1;
                     if (c >= 0 && c < width) {
                         int32_t blk = __ldg(si_row + (c >> sbk_shift));
@@ -186,11 +212,9 @@ __global__ void bishe_fused_remap_and_kv_slots_kernel(
                             local_count++;
                         }
                     }
-                    out_l[j] = pos;
-                    out_s[j] = slot;
+                    if (local_dst != nullptr) local_dst[i] = pos;
+                    slot_dst[i] = slot;
                 }
-                if (lv != nullptr) lv[vi] = make_int4(out_l[0], out_l[1], out_l[2], out_l[3]);
-                sv[vi] = make_int4(out_s[0], out_s[1], out_s[2], out_s[3]);
             }
             #pragma unroll
             for (int off = 16; off > 0; off >>= 1) local_count += __shfl_down_sync(0xffffffff, local_count, off);

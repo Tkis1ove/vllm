@@ -1,0 +1,69 @@
+{
+  "opt1a_and_opt4": {
+    "full_B16_K512": {
+      "bit_exact_nosort": true,
+      "multiset_sorted_ok": true
+    },
+    "sparse_holes_and_padding_B16": {
+      "bit_exact_nosort": true,
+      "multiset_sorted_ok": true
+    },
+    "non_512_topk_K256": {
+      "bit_exact_nosort": true,
+      "multiset_sorted_ok": null
+    },
+    "non_aligned_K510": {
+      "bit_exact_nosort": true,
+      "multiset_sorted_ok": null
+    }
+  },
+  "opt1b_prefill_combine": {
+    "sparse_compress1": {
+      "bit_exact": true,
+      "num_tokens": 4096,
+      "combined_width": 640
+    },
+    "swa_only_compress0": {
+      "bit_exact": true,
+      "num_tokens": 4096,
+      "combined_width": 640
+    }
+  },
+  "opt2_production_path": {
+    "B16_L65536": {
+      "end_bit_exact": true,
+      "raw_index_overlap_mean": 1.0,
+      "raw_index_overlap_min": 1.0,
+      "bf16_score_multiset_exact_rows": "16/16"
+    },
+    "B8_L114688": {
+      "end_bit_exact": true,
+      "raw_index_overlap_mean": 0.991699,
+      "raw_index_overlap_min": 0.987793,
+      "bf16_score_multiset_exact_rows": "8/8"
+    }
+  },
+  "opt3_and_opt4_fused_remap": {
+    "B16_K512_holes0": {
+      "opt3_bit_exact": true,
+      "opt4_sorted_multiset_ok": true
+    },
+    "B16_K512_holes1": {
+      "opt3_bit_exact": true,
+      "opt4_sorted_multiset_ok": true
+    },
+    "B8_K256_holes1": {
+      "opt3_bit_exact": true,
+      "opt4_sorted_multiset_ok": null
+    },
+    "B8_K510_non_aligned_scalar_fallback": {
+      "opt3_bit_exact": true
+    }
+  },
+  "cudagraph_and_mixed_step_safety": {
+    "cudagraph_5step_mutation_bit_exact": true,
+    "mixed_step_isolation_ok": true,
+    "cache_reset_ok": true
+  },
+  "all_passed": true
+}

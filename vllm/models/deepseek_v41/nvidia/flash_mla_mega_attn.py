@@ -344,6 +344,8 @@ class DeepseekV4MegaAttnAttention(DeepseekV4FlashMLAAttention):
         if attn_metadata is None:
             if _bishe_coopt.get_coopt_level() >= 1:
                 _bishe_coopt._get_lib()
+                if self.topk_indices_buffer is not None:
+                    _bishe_coopt.get_decode_slot_buffers(self.topk_indices_buffer)
             # Warmup dummy run: reserve the prefill workspace, produce zeros.
             self._reserve_prefill_workspace(q)
             output.data.zero_()
@@ -428,14 +430,25 @@ class DeepseekV4MegaAttnAttention(DeepseekV4FlashMLAAttention):
             bs = flashmla_metadata.block_size // self.compress_ratio
             valid_u8 = swa_metadata.is_valid_token[:num_decode_tokens].view(torch.uint8)
             dev = self.topk_indices_buffer.device
+            # Ensure stale Opt-3 context from any interrupted previous step is cleared before L20
+            if _lvl >= 3 and self.layer_id < self.candidate_source_layer:
+                _bishe_coopt.ACTIVE_DECODE_SLOT_CTX.pop(dev, None)
             # Publish L20 decode slot context so L24/28/32/36 Opt-3 fused kernel writes slots directly!
             if _lvl >= 3 and self.layer_id == self.candidate_source_layer:
                 _bishe_coopt.ACTIVE_DECODE_SLOT_CTX[dev] = (
-                    out_idx, out_lens, swa_metadata.token_to_req_indices, bt, bs, valid_u8, num_decode_tokens
+                    out_idx, out_lens, swa_metadata.token_to_req_indices, bt, bs, valid_u8,
+                    num_decode_tokens, id(self.topk_indices_buffer)
                 )
             # Check if Opt-3 already fused remap + KV-slot translation for this L24/28/32/36 layer!
             _is_cand_consumer = (0 <= self.candidate_source_layer < self.layer_id and self.layer_id < 40)
-            _already_done_by_opt3 = (_lvl >= 3 and _is_cand_consumer and dev in _bishe_coopt.ACTIVE_DECODE_SLOT_CTX)
+            _ctx = _bishe_coopt.ACTIVE_DECODE_SLOT_CTX.get(dev)
+            _already_done_by_opt3 = (
+                _lvl >= 3
+                and _is_cand_consumer
+                and _ctx is not None
+                and _ctx[6] == num_decode_tokens
+                and _ctx[7] == id(self.topk_indices_buffer)
+            )
             if (self.is_index_source or self.layer_id >= 40) and not _already_done_by_opt3:
                 _bishe_coopt.compute_global_topk_slots_cuda(
                     self.topk_indices_buffer[:num_decode_tokens],
@@ -445,7 +458,7 @@ class DeepseekV4MegaAttnAttention(DeepseekV4FlashMLAAttention):
                     valid_u8,
                     out_idx,
                     out_lens,
-                    sort_slots=(_lvl >= 4),
+                    sort_slots=(_lvl >= 4 and out_idx.shape[1] == 512),
                 )
             return self._compressed_kv_cache().unsqueeze(-2), out_idx, out_lens
         indices, lens = compute_global_topk_indices_and_lens(

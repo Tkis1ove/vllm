@@ -302,11 +302,12 @@ def sparse_topk_remap(
     if _lvl >= 3 and logits.is_cuda and sparse_block_kv == 8:
         if is_decode:
             ctx = _bishe_coopt.ACTIVE_DECODE_SLOT_CTX.get(logits.device)
-            if ctx is not None and ctx[6] == rows:
-                out_idx, out_lens, t2r, bt, bs, valid_u8, _ = ctx
+            if ctx is not None and ctx[6] == rows and ctx[0].shape[1] == topk_tokens:
+                out_idx, out_lens, t2r, bt, bs, valid_u8 = ctx[:6]
                 _bishe_coopt.fused_remap_and_kv_slots_cuda(
                     cols, sparse_indices, row_ks, None, width, sparse_block_kv, topk_tokens,
-                    out_idx, out_lens, t2r, bt, bs, valid_u8, sort_slots=(_lvl >= 4)
+                    out_idx, out_lens, t2r, bt, bs, valid_u8,
+                    sort_slots=(_lvl >= 4 and topk_tokens == 512),
                 )
                 return
         _bishe_coopt.fused_remap_and_kv_slots_cuda(

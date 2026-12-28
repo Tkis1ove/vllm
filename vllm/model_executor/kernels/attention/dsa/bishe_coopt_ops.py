@@ -1,10 +1,10 @@
-"""Python ctypes + CUDA-Graph-safe bindings for libvllm_sparse_coopt.so (v3 zero-SMEM-carving).
+"""Python ctypes + CUDA-Graph-safe bindings for libvllm_sparse_coopt.so (v4 low-SMEM auxiliary kernels).
 Controlled by VLLM_BISHE_COOPT env var:
   0: Vanilla official upstream vLLM 0.36.0 (baseline)
-  1: +Opt-1 (Cross-layer shared Decode KV-slot cache 38->8 + Prefill zero-fill & cross-layer combine cache 76->8)
-  2: +Opt-2 (+ L20 multi-CTA __hmax2 BF16 block-max + BF16 DeepSelect + 1024t CUDA SMEM Bitonic Expand)
+  1: +Opt-1 (Cross-layer Decode KV-slot cache 38->8 + Prefill zero-fill & cross-layer combine cache 76->8)
+  2: +Opt-2 (+ L20 multi-CTA __hmax2 BF16 block-max unlocking upstream BF16 DeepSelect Top-2048; upstream expand retained)
   3: +Opt-3 (+ L24/28/32/36 Fused Remap + Direct KV-Slot output, cutting Decode slot kernels 38->4 + skip fill_(-1))
-  4: +Opt-4 (+ 2KB SMEM Ascending 512-Slot Bitonic Sort for SwapAB/FlashMLA L2 page locality co-optimization)
+  4: +Opt-4 (+ 2 KB SMEM Ascending 512-Slot Bitonic Sort for SwapAB L2 locality study)
 """
 import ctypes
 import os
@@ -18,7 +18,6 @@ def _resolve_so_path() -> str:
     candidates = [
         os.path.normpath(os.path.join(here, "../../../../../sparse_coopt/build/libvllm_sparse_coopt.so")),
         os.path.normpath(os.path.join(here, "build/libvllm_sparse_coopt.so")),
-        "/data/zzy/bishe/vllm_coopt/build/libvllm_sparse_coopt.so",
     ]
     for c in candidates:
         if os.path.exists(c):
@@ -33,6 +32,12 @@ DECODE_SLOT_CACHE: dict[tuple[int, torch.device], tuple[torch.Tensor, torch.Tens
 PREFILL_COMB_CACHE: dict[tuple[int, torch.device], list] = {}
 # Active per-step decode metadata pointers for Opt-3 direct KV-slot fusion on L24/28/32/36
 ACTIVE_DECODE_SLOT_CTX: dict[torch.device, tuple] = {}
+
+def reset_coopt_caches() -> None:
+    """Explicitly clear all per-device static caches and active step context (for tests/reset)."""
+    DECODE_SLOT_CACHE.clear()
+    PREFILL_COMB_CACHE.clear()
+    ACTIVE_DECODE_SLOT_CTX.clear()
 
 def get_coopt_level() -> int:
     try:

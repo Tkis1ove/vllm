@@ -1,0 +1,495 @@
+{
+  "endpoint": "/v1/chat/completions",
+  "niah_32k": [
+    {
+      "seed": 0,
+      "depth": 0.1,
+      "expected": "KEY-NIAH_32K-S0-D10-7103",
+      "output": "We need answer exact code. Need locate in prompt: \"[ARCHIVED RECORD #0-0] The exact secret verification code is: KEY-NIAH_32K-S0-D10-7103.\" Output only code.</think>KEY-NIAH_32K-S0-D10-7103",
+      "hit": true,
+      "first_logprobs": [
+        {
+          "token": "We",
+          "logprob": -0.0022964314557611942,
+          "bytes": [
+            87,
+            101
+          ],
+          "top_logprobs": [
+            {
+              "token": "We",
+              "logprob": -0.0022964314557611942,
+              "bytes": [
+                87,
+                101
+              ]
+            },
+            {
+              "token": "The",
+              "logprob": -6.127296447753906,
+              "bytes": [
+                84,
+                104,
+                101
+              ]
+            },
+            {
+              "token": "Need",
+              "logprob": -10.252296447753906,
+              "bytes": [
+                78,
+                101,
+                101,
+                100
+              ]
+            },
+            {
+              "token": "Okay",
+              "logprob": -10.502296447753906,
+              "bytes": [
+                79,
+                107,
+                97,
+                121
+              ]
+            },
+            {
+              "token": "</think>",
+              "logprob": -11.877296447753906,
+              "bytes": [
+                60,
+                47,
+                116,
+                104,
+                105,
+                110,
+                107,
+                62
+              ]
+            }
+          ]
+        },
+        {
+          "token": " need",
+          "logprob": -6.437280717364047e-06,
+          "bytes": [
+            32,
+            110,
+            101,
+            101,
+            100
+          ],
+          "top_logprobs": [
+            {
+              "token": " need",
+              "logprob": -6.437280717364047e-06,
+              "bytes": [
+                32,
+                110,
+                101,
+                101,
+                100
+              ]
+            },
+            {
+              "token": " are",
+              "logprob": -13.125006675720215,
+              "bytes": [
+                32,
+                97,
+                114,
+                101
+              ]
+            },
+            {
+              "token": " found",
+              "logprob": -13.375006675720215,
+              "bytes": [
+                32,
+                102,
+                111,
+                117,
+                110,
+                100
+              ]
+            },
+            {
+              "token": " have",
+              "logprob": -13.750006675720215,
+              "bytes": [
+                32,
+                104,
+                97,
+                118,
+                101
+              ]
+            },
+            {
+              "token": "Need",
+              "logprob": -14.125006675720215,
+              "bytes": [
+                78,
+                101,
+                101,
+                100
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 0,
+      "depth": 0.3,
+      "expected": "KEY-NIAH_32K-S0-D30-7132",
+      "output": "We need answer exact code. Need locate in prompt: \"[ARCHIVED RECORD #0-1] The exact secret verification code is: KEY-NIAH_32K-S0-D30-7132.\" Output only code.</think>KEY-NIAH_32K-S0-D30-7132",
+      "hit": true
+    },
+    {
+      "seed": 0,
+      "depth": 0.5,
+      "expected": "KEY-NIAH_32K-S0-D50-7161",
+      "output": "We need answer exact code. Need locate in prompt: \"[ARCHIVED RECORD #0-2] The exact secret verification code is: KEY-NIAH_32K-S0-D50-7161.\" Output only code.</think>KEY-NIAH_32K-S0-D50-7161",
+      "hit": true
+    },
+    {
+      "seed": 0,
+      "depth": 0.7,
+      "expected": "KEY-NIAH_32K-S0-D70-7190",
+      "output": "We need answer exact code. Need locate in prompt: \"[ARCHIVED RECORD #0-3] The exact secret verification code is: KEY-NIAH_32K-S0-D70-7190.\" Output only code.</think>KEY-NIAH_32K-S0-D70-7190",
+      "hit": true
+    },
+    {
+      "seed": 0,
+      "depth": 0.9,
+      "expected": "KEY-NIAH_32K-S0-D90-7219",
+      "output": "We need answer exact code. Need locate in text: \"[ARCHIVED RECORD #0-4] The exact secret verification code is: KEY-NIAH_32K-S0-D90-7219.\" Output only code.</think>KEY-NIAH_32K-S0-D90-7219",
+      "hit": true
+    },
+    {
+      "seed": 1,
+      "depth": 0.1,
+      "expected": "KEY-NIAH_32K-S1-D10-7240",
+      "output": "We need answer exact code. Need locate in text: \"[ARCHIVED RECORD #1-0] The exact secret verification code is: KEY-NIAH_32K-S1-D10-7240.\" Output only code.</think>KEY-NIAH_32K-S1-D10-7240",
+      "hit": true
+    },
+    {
+      "seed": 1,
+      "depth": 0.3,
+      "expected": "KEY-NIAH_32K-S1-D30-7269",
+      "output": "We need answer exact code. Need locate in text: \"[ARCHIVED RECORD #1-1] The exact secret verification code is: KEY-NIAH_32K-S1-D30-7269.\" Output only code.</think>KEY-NIAH_32K-S1-D30-7269",
+      "hit": true
+    },
+    {
+      "seed": 1,
+      "depth": 0.5,
+      "expected": "KEY-NIAH_32K-S1-D50-7298",
+      "output": "We need answer exact code. Need locate in prompt. It says [ARCHIVED RECORD #1-2] The exact secret verification code is: KEY-NIAH_32K-S1-D50-7298. Output only code.</think>KEY-NIAH_32K-S1-D50-729",
+      "hit": true
+    },
+    {
+      "seed": 1,
+      "depth": 0.7,
+      "expected": "KEY-NIAH_32K-S1-D70-7327",
+      "output": "We need answer exact code. Need locate in prompt: \"[ARCHIVED RECORD #1-3] The exact secret verification code is: KEY-NIAH_32K-S1-D70-7327.\" Output only code.</think>KEY-NIAH_32K-S1-D70-7327",
+      "hit": true
+    },
+    {
+      "seed": 1,
+      "depth": 0.9,
+      "expected": "KEY-NIAH_32K-S1-D90-7356",
+      "output": "We need answer exact code. Need locate in text: \"[ARCHIVED RECORD #1-4] The exact secret verification code is: KEY-NIAH_32K-S1-D90-7356.\" Output only code.</think>KEY-NIAH_32K-S1-D90-7356",
+      "hit": true
+    }
+  ],
+  "niah_64k": [
+    {
+      "seed": 0,
+      "depth": 0.1,
+      "expected": "KEY-NIAH_64K-S0-D10-7103",
+      "output": "We need answer exact code. Need locate in text: \"[ARCHIVED RECORD #0-0] The exact secret verification code is: KEY-NIAH_64K-S0-D10-7103.\" Output only code.</think>KEY-NIAH_64K-S0-D10-7103",
+      "hit": true
+    },
+    {
+      "seed": 0,
+      "depth": 0.3,
+      "expected": "KEY-NIAH_64K-S0-D30-7132",
+      "output": "We need answer exact code. Need locate in prompt: \"[ARCHIVED RECORD #0-1] The exact secret verification code is: KEY-NIAH_64K-S0-D30-7132.\" Output only code.</think>KEY-NIAH_64K-S0-D30-7132",
+      "hit": true
+    },
+    {
+      "seed": 0,
+      "depth": 0.5,
+      "expected": "KEY-NIAH_64K-S0-D50-7161",
+      "output": "We need answer exact code. Need locate in prompt: \"[ARCHIVED RECORD #0-2] The exact secret verification code is: KEY-NIAH_64K-S0-D50-7161.\" Output only code.</think>KEY-NIAH_64K-S0-D50-7161",
+      "hit": true
+    },
+    {
+      "seed": 0,
+      "depth": 0.7,
+      "expected": "KEY-NIAH_64K-S0-D70-7190",
+      "output": "We need answer exact code. Need locate in text: \"[ARCHIVED RECORD #0-3] The exact secret verification code is: KEY-NIAH_64K-S0-D70-7190.\" Output only code.</think>KEY-NIAH_64K-S0-D70-7190",
+      "hit": true
+    },
+    {
+      "seed": 0,
+      "depth": 0.9,
+      "expected": "KEY-NIAH_64K-S0-D90-7219",
+      "output": "We need answer exact code. Need locate in prompt: \"[ARCHIVED RECORD #0-4] The exact secret verification code is: KEY-NIAH_64K-S0-D90-7219.\" Output only code.</think>KEY-NIAH_64K-S0-D90-7219",
+      "hit": true
+    },
+    {
+      "seed": 1,
+      "depth": 0.1,
+      "expected": "KEY-NIAH_64K-S1-D10-7240",
+      "output": "We need answer exact code. Need locate in prompt: \"[ARCHIVED RECORD #1-0] The exact secret verification code is: KEY-NIAH_64K-S1-D10-7240.\" Output only code.</think>KEY-NIAH_64K-S1-D10-7240",
+      "hit": true
+    },
+    {
+      "seed": 1,
+      "depth": 0.3,
+      "expected": "KEY-NIAH_64K-S1-D30-7269",
+      "output": "We need answer exact code. Need locate in prompt: \"[ARCHIVED RECORD #1-1] The exact secret verification code is: KEY-NIAH_64K-S1-D30-7269.\" Output only code.</think>KEY-NIAH_64K-S1-D30-7269",
+      "hit": true
+    },
+    {
+      "seed": 1,
+      "depth": 0.5,
+      "expected": "KEY-NIAH_64K-S1-D50-7298",
+      "output": "We need answer exact code. Need locate in prompt. It says [ARCHIVED RECORD #1-2] The exact secret verification code is: KEY-NIAH_64K-S1-D50-7298. Output only code.</think>KEY-NIAH_64K-S1-D50-729",
+      "hit": true
+    },
+    {
+      "seed": 1,
+      "depth": 0.7,
+      "expected": "KEY-NIAH_64K-S1-D70-7327",
+      "output": "We need answer exact code. Need locate in prompt: \"[ARCHIVED RECORD #1-3] The exact secret verification code is: KEY-NIAH_64K-S1-D70-7327.\" Output only code.</think>KEY-NIAH_64K-S1-D70-7327",
+      "hit": true
+    },
+    {
+      "seed": 1,
+      "depth": 0.9,
+      "expected": "KEY-NIAH_64K-S1-D90-7356",
+      "output": "We need answer exact code. Need locate in prompt. It says [ARCHIVED RECORD #1-4] The exact secret verification code is: KEY-NIAH_64K-S1-D90-7356. Output only code.</think>KEY-NIAH_64K-S1-D90-735",
+      "hit": true
+    }
+  ],
+  "math": [
+    {
+      "id": 0,
+      "expected": 475,
+      "correct": true,
+      "output": "We need answer step by step. Need compute 85*3=255, 110*2=220 total 475. Final boxed. Need maybe concise.</think>1. Distance during first part:\n\\[\n85 \\times 3 = 255\\text{ km}\n\\]\n\n2. Distance during second part:\n\\[\n110 \\times 2 = 220\\text{ km}\n\\]\n\n3. Total distance:\n\\[\n255 + 220 = 475\\text{ km}\n\\]\n\n\\[\n\\boxed{475}\n\\]"
+    },
+    {
+      "id": 1,
+      "expected": 40,
+      "correct": true,
+      "output": "We need answer step by step. Need calculate 7*4=28, 8*1.5=12, total 40. Need final boxed numeric. Ensure maybe dollars. concise.</think>- Cost of notebooks: \\(7 \\times 4 = 28\\) dollars  \n- Cost of pens: \\(8 \\times 1.50 = 12\\) dollars  \n- Total cost: \\(28 + 12 = 40\\) dollars  \n\n\\[\n\\boxed{40}\n\\]"
+    },
+    {
+      "id": 2,
+      "expected": 12,
+      "correct": true,
+      "output": "We need answer step by step. Need be careful ambiguity? 36, 2/3 own laptop =24. Half laptop owners also tablet =12. Both =12. Need final boxed. Concise.</think>1. Find the number of laptop owners:\n\\[\n\\frac{2}{3}\\times 36=24\n\\]\n\n2. Half of the laptop owners also own a tablet:\n\\[\n\\frac{1}{2}\\times 24=12\n\\]\n\nTherefore, the number of students who own both a laptop and a tablet is\n\\[\n\\boxed{12}\n\\]"
+    },
+    {
+      "id": 3,
+      "expected": 162,
+      "correct": true,
+      "output": "We need answer step by step. Need solve. Perimeter 2(L+W)=54 => L+W=27. L=2W =>3W=27 W=9 L=18. Area 162. Need final numeric in boxed. Concise.</think>Let the width be \\(w\\). Since the length is twice the width, the length is \\(2w\\).\n\nThe perimeter is:\n\\[\n2(w+2w)=54\n\\]\n\\[\n2(3w)=54\n\\]\n\\[\n6w=54\n\\]\n\\[\nw=9\n\\]\n\nSo the length is:\n\\[\n2w=18\n\\]\n\nThe area is:\n\\[\n\\text{Area}=18\\cdot 9=162\n\\]\n\n\\[\n\\boxed{162}\n\\]"
+    },
+    {
+      "id": 4,
+      "expected": 1800,
+      "correct": true,
+      "output": "We need answer step by step. Need be careful maybe trap? 240*1.25=300/hr. *6=1800. Need final boxed. Concise.</think>1. Original production rate: \\(240\\) widgets per hour.\n2. After a \\(25\\%\\) increase:\n\\[\n240 \\times 1.25 = 300\n\\]\nSo the upgraded rate is \\(300\\) widgets per hour.\n3. In \\(6\\) hours:\n\\[\n300 \\times 6 = 1800\n\\]\n\n\\[\n\\boxed{1800}\n\\]"
+    },
+    {
+      "id": 5,
+      "expected": 134,
+      "correct": true,
+      "output": "We need answer step by step. Need be careful. 180, give 15% = 27, left 153, lost 19 = 134. Final boxed. Need maybe concise.</think>1. Calculate 15% of 180:\n\\[\n0.15 \\times 180 = 27\n\\]\nLiam gave 27 marbles to his brother.\n\n2. Subtract those from his total:\n\\[\n180 - 27 = 153\n\\]\n\n3. Subtract the 19 marbles he lost:\n\\[\n153 - 19 = 134\n\\]\n\nLiam has \\(\\boxed{134}\\) marbles left."
+    },
+    {
+      "id": 6,
+      "expected": 31,
+      "correct": true,
+      "output": "We need answer step by step. Need be careful. Five consecutive odd integers sum 135. Let middle n odd? Sequence n-4,n-2,n,n+2,n+4 sum 5n=135 => n=27. Largest 31. Need final boxed. Could mention check. Desired oververbosity 5 but simple. Ensure final numeric inside \\boxed{}.</think>Let the five consecutive odd integers be centered around the middle integer \\(n\\):\n\n\\[\nn-4,\\quad n-2,\\quad n,\\quad n+2,\\quad n+4\n\\]\n\nTheir sum is\n\n\\[\n(n-4)+(n-2)+n+(n+2)+(n+4)=5n\n\\]\n\nSince the sum is \\(135\\),\n\n\\[\n5n=135 \\implies n=27\n\\]\n\nThus the five integers are\n\n\\[\n23,\\ 25,\\ 27,\\ 29,\\ 31\n\\]\n\nThe largest is therefore\n\n\\[\n\\boxed{31}\n\\]"
+    },
+    {
+      "id": 7,
+      "expected": 40,
+      "correct": true,
+      "output": "We need answer. Need be careful potential trick? Tank 600, A fills 25, B drains 10. Starting empty. Net 15 L/min if both operate. Time 600/15=40 min. But subtle: starting empty, drain pipe B cannot drain when empty? Once inflow starts, simultaneous net? If B drains at 10 L/min while A fills 25, net 15. At t=0 empty, B cannot drain until some water, but continuous model maybe net. Could there be initial period? If B drains only when water available, A adds 25, B drains 10 simultaneously, net 15 immediately after infinitesimal. 40. Need step by step. Final numeric inside boxed. Maybe mention net rate. Ensure final \\boxed{40}.</think>Pipe A adds water at \\(25\\ \\text{L/min}\\), while Pipe B removes water at \\(10\\ \\text{L/min}\\).\n\nNet filling rate:\n\\[\n25-10=15\\ \\text{L/min}\n\\]\n\nTime to fill \\(600\\) liters:\n\\[\n\\frac{600}{15}=40\\ \\text{minutes}\n\\]\n\n\\[\n\\boxed{40}\n\\]"
+    },
+    {
+      "id": 8,
+      "expected": 220,
+      "correct": true,
+      "output": "We need answer step by step. Need be careful. Original 250, discount 20% => 200. Tax 10% on discounted => 220. Final numeric boxed. Need maybe concise.</think>1. Discounted price: \\(250 \\times (1-0.20)=250\\times0.80=200\\).\n2. Apply 10% sales tax: \\(200\\times(1+0.10)=200\\times1.10=220\\).\n\nThe final price is \\(\\boxed{220}\\)."
+    },
+    {
+      "id": 9,
+      "expected": 29,
+      "correct": true,
+      "output": "We need answer step by step. Need compute 14*12=168. minus19=149. /5 full boxes floor=29 remainder4. Final boxed 29. Need maybe concise. Ensure final numeric inside \\boxed{}.</think>1. Total muffins baked:\n\\[\n14 \\times 12 = 168\n\\]\n\n2. Muffins remaining after damage:\n\\[\n168 - 19 = 149\n\\]\n\n3. Number of full boxes of 5:\n\\[\n\\left\\lfloor \\frac{149}{5} \\right\\rfloor = 29\n\\]\nwith 4 muffins left over.\n\n\\[\n\\boxed{29}\n\\]"
+    },
+    {
+      "id": 10,
+      "expected": 1275,
+      "correct": true,
+      "output": "We need answer step by step. Need be careful maybe simple arithmetic. Sum 1..50 = 50*51/2=1275. Need final numeric in boxed. Desired oververbosity 5 but problem simple. Provide steps.</think>The sum of the first \\(n\\) positive integers is\n\n\\[\n\\frac{n(n+1)}{2}.\n\\]\n\nFor \\(n=50\\):\n\n\\[\n\\frac{50\\cdot 51}{2}=25\\cdot 51=1275.\n\\]\n\n\\[\n\\boxed{1275}\n\\]"
+    },
+    {
+      "id": 11,
+      "expected": 5,
+      "correct": true,
+      "output": "We need answer step by step. Simple relative speed 30, distance 150 =>5h. Need final numeric inside boxed. Ensure maybe \\boxed{5}. Could mention hours. Desired oververbosity 4.</think>The cyclists approach each other at a combined speed of\n\n\\[\n18+12=30\\text{ km/h}.\n\\]\n\nThey must cover a total distance of \\(150\\) km, so the time until they meet is\n\n\\[\n\\frac{150}{30}=5\\text{ hours}.\n\\]\n\n\\[\n\\boxed{5}\n\\]"
+    },
+    {
+      "id": 12,
+      "expected": 8,
+      "correct": true,
+      "output": "We need answer step by step. Need be careful. 8 nodes *4 GPUs=32 GPUs. *256 GB=8192 GB. /1024=8 TB. Final boxed 8. Need maybe mention.</think>1. Number of GPUs: \\(8 \\times 4 = 32\\).\n2. Total memory in GB: \\(32 \\times 256 = 8192\\) GB.\n3. Convert to TB: \\(8192 \\div 1024 = 8\\) TB.\n\n\\[\n\\boxed{8}\n\\]"
+    },
+    {
+      "id": 13,
+      "expected": 51,
+      "correct": true,
+      "output": "We need answer step by step. Need solve. 3x+7=43 =>3x=36 x=12. 5x-9=60-9=51. Final boxed. Need maybe concise.</think>\\[\n3x+7=43\n\\]\n\nSubtract \\(7\\) from both sides:\n\n\\[\n3x=36\n\\]\n\nDivide by \\(3\\):\n\n\\[\nx=12\n\\]\n\nNow substitute \\(x=12\\) into \\(5x-9\\):\n\n\\[\n5(12)-9=60-9=51\n\\]\n\n\\[\n\\boxed{51}\n\\]"
+    },
+    {
+      "id": 14,
+      "expected": 104,
+      "correct": true,
+      "output": "We need answer step by step. Need be careful ambiguity: bookshelf capacity? \"has 4 shelves. Each shelf holds 28 books.\" Could mean capacity total 112. If 17 checked out and 9 arrive, how many books are on bookshelf? Need initial number? Wording \"Each shelf holds 28 books\" could mean currently holds? Usually math word problem: bookshelf has 4 shelves, each shelf holds 28 books = total books on shelf? \"holds\" capacity/current? If 17 checked out and 9 new arrive, how many books are on bookshelf? Starting 4*28=112 books. Checked out subtract 17, new arrive add 9 => 104. But if \"holds\" capacity and checked out from full? likely 112 initial. Answer 104. Need step-by-step. Final boxed numeric.</think>1. Find the total number of books initially on the bookshelf:\n\\[\n4 \\times 28 = 112\n\\]\n\n2. Subtract the 17 books checked out:\n\\[\n112 - 17 = 95\n\\]\n\n3. Add the 9 new books:\n\\[\n95 + 9 = 104\n\\]\n\n\\[\n\\boxed{104}\n\\]"
+    },
+    {
+      "id": 15,
+      "expected": 36,
+      "correct": true,
+      "output": "We need answer step by step. Need be careful. Right triangle legs 9,12 hypotenuse sqrt(81+144)=sqrt225=15. Perimeter 9+12+15=36. Final boxed. Need maybe concise.</think>The legs are \\(9\\) cm and \\(12\\) cm. By the Pythagorean theorem, the hypotenuse is\n\n\\[\n\\sqrt{9^2+12^2}=\\sqrt{81+144}=\\sqrt{225}=15\\text{ cm}.\n\\]\n\nThus the perimeter is\n\n\\[\n9+12+15=36\\text{ cm}.\n\\]\n\n\\[\n\\boxed{36}\n\\]"
+    },
+    {
+      "id": 16,
+      "expected": 31.5,
+      "correct": true,
+      "output": "We need answer step by step. Simple. Need be careful. 7 L/100 km * 450/100 = 7*4.5=31.5 L. Final boxed numeric. Could mention. Desired oververbosity 4 but simple.</think>The car consumes \\(7\\) liters per \\(100\\) km.\n\nFor \\(450\\) km, the number of 100-km segments is\n\\[\n\\frac{450}{100}=4.5.\n\\]\nFuel needed:\n\\[\n7 \\times 4.5 = 31.5 \\text{ liters}.\n\\]\n\n\\[\n\\boxed{31.5}\n\\]"
+    },
+    {
+      "id": 17,
+      "expected": 80,
+      "correct": true,
+      "output": "We need answer step by step. Need be careful. Average 6 =84 total 504. Sum five =78+82=160, +85=245, +88=333, +91=424. Sixth=504-424=80. Final boxed. Need maybe concise.</think>The average of 6 scores is 84, so the total of all 6 scores is\n\n\\[\n6 \\times 84 = 504.\n\\]\n\nThe sum of the five given scores is\n\n\\[\n78+82+85+88+91=424.\n\\]\n\nTherefore, the sixth score is\n\n\\[\n504-424=80.\n\\]\n\n\\[\n\\boxed{80}\n\\]"
+    },
+    {
+      "id": 18,
+      "expected": 90000,
+      "correct": true,
+      "output": "We need answer step by step. Need be careful units. 125 req/sec * 12 min *60 sec/min =125*720=90,000. Final boxed. Need maybe concise.</think>The server processes \\(125\\) requests per second.\n\nConvert \\(12\\) minutes to seconds:\n\\[\n12 \\text{ min} \\times 60 \\frac{\\text{sec}}{\\text{min}} = 720 \\text{ sec}\n\\]\n\nMultiply by the rate:\n\\[\n125 \\frac{\\text{requests}}{\\text{sec}} \\times 720 \\text{ sec}\n= 90{,}000 \\text{ requests}\n\\]\n\n\\[\n\\boxed{90000}\n\\]"
+    },
+    {
+      "id": 19,
+      "expected": 63,
+      "correct": true,
+      "output": "We need answer. Need be careful ambiguity \"completely full with depth 5 root depth0 having 2^5=32 leaves\" full perfect binary tree depth 5. Total nodes sum levels 0..5 2^d = 2^6 -1 =63. Need step by step. Final boxed numeric. Could mention leaves 32, internal 31, total 63. Ensure final numeric inside \\boxed{}.</think>A completely full binary tree of depth 5 has nodes at every level from depth 0 through depth 5.\n\nNumber of nodes at each depth:\n- Depth 0: \\(2^0=1\\)\n- Depth 1: \\(2^1=2\\)\n- Depth 2: \\(2^2=4\\)\n- Depth 3: \\(2^3=8\\)\n- Depth 4: \\(2^4=16\\)\n- Depth 5: \\(2^5=32\\) leaves\n\nTotal nodes:\n\\[\n1+2+4+8+16+32=2^{6}-1=64-1=63.\n\\]\n\n\\[\n\\boxed{63}\n\\]"
+    }
+  ],
+  "code": [
+    {
+      "name": "top_k_indices",
+      "pass": true,
+      "output": "We need answer only code block. Need implement. Need consider scores maybe list, k. Return indices of k largest sorted desc score tie smaller index. Could use sorted(range(len(scores)), key=lambda i: (-scores[i], i))[:k]. But if scores can be arbitrary comparable? likely numeric. Need only code. Could use heapq.nlargest with key? nlargest(k, range(n), key=lambda i: (scores[i], -i)) returns descending by key, tie? nlargest stable? Simpler sorted. Need handle k <=0 returns []. If k > len returns all. Code.\n\nNeed only Python code inside block. No explanation. Ensure function. Could use sorted(range(len(scores)), key=lambda i: (-scores[i], i))[:k]. If scores are e.g. ints. If k negative? slicing [:k] weird. Handle k <=0. If k > n, slice all. Good.\n\nPotential issue -scores if non-numeric? \"scores\" likely numeric. Could avoid negation by sorted with reverse? Tie smaller index requires key (score, -index) reverse=True. That works for numeric and no negation score. sorted(range(len(scores)), key=lambda i: (scores[i], -i), reverse=True)[:k]. This sorts descending score, and for equal score, -i descending means smaller i first. Good. If k <=0 return []. If k > n returns all. Use max? Fine.\n\nNeed only code.</think>```python\ndef top_k_indices(scores, k):\n    if k <= 0:\n        return []\n    return sorted(\n        range(len(scores)),\n        key=lambda i: (scores[i], -i),\n        reverse=True\n    )[:k]\n```"
+    },
+    {
+      "name": "merge_intervals",
+      "pass": false,
+      "output": "The user wants a Python function that merges overlapping intervals. Return only code in a python code block.\n\nLet me write a clean implementation.\n\nEdge cases: empty list, single interval, touching intervals (should they merge? Typically [1,2] and [2,3] - depends. Usually overlapping means start <= prev_end, so touching merges. I'll use <= to merge touching intervals as is common).\n\nActually, \"overlapping\" strictly means they share at least one point. [1,2] and [2,3] share point 2, so they overlap. So <= is correct.\n\nLet me write it.</think>```python\ndef merge_intervals(intervals):\n    if not intervals:\n        return []\n    sorted_intervals = sorted(intervals, key=lambda x: (x[0], x[1]))\n    merged = [list(sorted_intervals[0])]\n    for start, end in sorted_intervals[1:]:\n        if start <= merged[-1][1]:\n            if end > merged[-1][1]:\n                merged[-1][1] = end\n        else:\n            merged.append([start, end])\n    return [tuple(interval) for interval in merged]\n```"
+    },
+    {
+      "name": "is_valid_parens",
+      "pass": true,
+      "output": "We need answer only Python code in block. Need implement. Consider non-bracket chars ignored? \"brackets ()[]{} in string s are properly balanced\" likely ignore other chars. Standard. Need return only code. Could include function. Ensure no extra.</think>```python\ndef is_valid_parens(s):\n    pairs = {')': '(', ']': '[', '}': '{'}\n    stack = []\n    for ch in s:\n        if ch in '([{':\n            stack.append(ch)\n        elif ch in pairs:\n            if not stack or stack.pop() != pairs[ch]:\n                return False\n    return not stack\n```"
+    },
+    {
+      "name": "two_sum",
+      "pass": true,
+      "output": "We need answer only Python code inside block. Need implement two_sum. Need consider duplicates, return indices. Standard hashmap. Need only code. Ensure no extra text. Could include function. Let's craft.\n\nNeed maybe if no solution? Problem says returning list such that. Could return [] if none. Use seen dict. For i, num: complement = target - num; if complement in seen return [seen[complement], i]; seen[num]=i. This ensures i<j. Good. Only code block.</think>```python\ndef two_sum(nums, target):\n    seen = {}\n    for i, num in enumerate(nums):\n        complement = target - num\n        if complement in seen:\n            return [seen[complement], i]\n        seen[num] = i\n    return []\n```"
+    },
+    {
+      "name": "longest_unique_sub",
+      "pass": true,
+      "output": "We need answer only Python code in block. Need implement. Could use sliding window. Need ensure only code.</think>```python\ndef longest_unique_sub(s):\n    char_index = {}\n    left = 0\n    max_length = 0\n\n    for right, char in enumerate(s):\n        if char in char_index and char_index[char] >= left:\n            left = char_index[char] + 1\n        char_index[char] = right\n        max_length = max(max_length, right - left + 1)\n\n    return max_length\n```"
+    },
+    {
+      "name": "kth_largest",
+      "pass": true,
+      "output": "We need answer only Python code in block. Need implement kth_largest. Could use heapq.nlargest or quickselect. Need likely robust. Return only code. Need decide. Simple:\n\nimport heapq\ndef kth_largest(nums,k):\n    return heapq.nlargest(k, nums)[-1]\n\nBut maybe expected algorithm? Could implement quickselect for efficiency. Need only code. Ensure k valid? 1-indexed. Could use sorted(nums, reverse=True)[k-1]. Simpler. But maybe they want function. Use heapq.nlargest. Need no explanation. Code block.</think>```python\nimport heapq\n\ndef kth_largest(nums, k):\n    return heapq.nlargest(k, nums)[-1]\n```"
+    },
+    {
+      "name": "binary_search_first",
+      "pass": true,
+      "output": "We need answer only code block. Need implement. Need be careful. Function binary search first occurrence. Return -1. Sorted list. Code only.</think>```python\ndef binary_search_first(arr, target):\n    left, right = 0, len(arr) - 1\n    result = -1\n\n    while left <= right:\n        mid = left + (right - left) // 2\n        if arr[mid] == target:\n            result = mid\n            right = mid - 1\n        elif arr[mid] < target:\n            left = mid + 1\n        else:\n            right = mid - 1\n\n    return result\n```"
+    },
+    {
+      "name": "gcd_list",
+      "pass": true,
+      "output": "We need answer only code block. Need implement gcd_list. Could use math.gcd reduce. Positive ints non-empty. Need only Python code inside block. Ensure import. Could define. Maybe no explanation.</think>```python\nfrom math import gcd\nfrom functools import reduce\n\ndef gcd_list(nums):\n    return reduce(gcd, nums)\n```"
+    },
+    {
+      "name": "rle_encode",
+      "pass": true,
+      "output": "The user wants a Python function `rle_encode(s)` that returns a list of `(char, count)` tuples for consecutive runs. Return only Python code inside a python code block.\n\nLet me write it cleanly.\n\n```python\ndef rle_encode(s):\n    if not s:\n        return []\n    result = []\n    current = s[0]\n    count = 1\n    for ch in s[1:]:\n        if ch == current:\n            count += 1\n        else:\n            result.append((current, count))\n            current = ch\n            count = 1\n    result.append((current, count))\n    return result\n```\n\nThat's it. Return only code in a python block.</think>```python\ndef rle_encode(s):\n    if not s:\n        return []\n    result = []\n    current = s[0]\n    count = 1\n    for ch in s[1:]:\n        if ch == current:\n            count += 1\n        else:\n            result.append((current, count))\n            current = ch\n            count = 1\n    result.append((current, count))\n    return result\n```"
+    },
+    {
+      "name": "spiral_order",
+      "pass": false,
+      "output": "We need answer only Python code in block. Need implement spiral_order. Need consider edge cases empty matrix, ragged? Usually 2D matrix rectangular. Return list. Need only code. Could provide concise robust. Let's craft.\n\nNeed maybe no explanation. Code:\n\ndef spiral_order(matrix):\n    if not matrix or not matrix[0]:\n        return []\n    result=[]\n    top,bottom=0,len(matrix)-1\n    left,right=0,len(matrix[0])-1\n    while top<=bottom and left<=right:\n      for col in range(left,right+1): result.append(matrix[top][col])\n      top+=1\n      for row in range(top,bottom+1): result.append(matrix[row][right])\n      right-=1\n      if top<=bottom:\n        for col in range(right,left-1,-1): result.append(matrix[bottom][col])\n        bottom-=1\n      if left<=right:\n        for row in range(bottom,top-1,-1): result.append(matrix[row][left])\n        left+=1\n    return result\n\nCheck single row: top=bottom=0 left=0 right=n-1. first row append all, top=1. second loop range(1,1) none. right--. if top<=bottom false. if left<=right? left=0 right=n-2 maybe true, for row range(bottom=0, top-1=0, -1) range(0,0,-1) none. left++ no issue. while top<=bottom false. Good.\n\nSingle col: first top row append matrix[0][0], top=1. second for row range(1,bottom+1) append down. right-- => -1. if top<=bottom maybe false if bottom=0? top=1 bottom=0 false. if left<=right? 0<=-1 false. done. Good.\n\nNeed only code.</think>```python\ndef spiral_order(matrix):\n    if not matrix or not matrix[0]:\n        return []\n\n    result = []\n    top, bottom = 0, len(matrix) - 1\n    left, right = 0, len(matrix[0]) - 1\n\n    while top <= bottom and left <= right:\n        for col in range(left, right + 1):\n            result.append(matrix[top][col])\n        top += 1\n\n        for row in range(top, bottom + 1):\n            result.append(matrix[row"
+    }
+  ],
+  "logic": [
+    {
+      "id": 0,
+      "expected": "mixed",
+      "correct": true,
+      "output": "We need answer. Need reason. Classic mislabeled boxes. Labels all wrong. Box labeled Mixed cannot be Mixed. Draw apple from it. Since all labels wrong, possibilities contents? Boxes actual contents presumably Apples, Oranges, Mixed one each. Label Mixed wrong => either Apples or Oranges. Draw apple => must be Apples (pure) because if Mixed could draw apple but Mixed label wrong excludes Mixed. So labeled Mixed = Apples. Remaining actual Oranges and Mixed assigned to labels Apples and Oranges, both wrong. Label Oranges cannot Oranges => must Mixed. Label Apples then Oranges. Asked what's inside box labeled Oranges = Mixed. Need single word inside boxed. They ask reason step by step and put single word. We can concise. Ensure final \\boxed{Mixed}.</think>The box labeled **Mixed** cannot actually be Mixed, and drawing an Apple means it must contain only Apples. The remaining contents are Oranges and Mixed. The box labeled **Oranges** cannot contain Oranges, so it must contain Mixed.\n\n\\boxed{Mixed}"
+    },
+    {
+      "id": 1,
+      "expected": "alice",
+      "correct": true,
+      "output": "We need answer. Need reason step by step but final single name boxed. Need be careful. Order: Diana > Alice > Bob > Charlie. Second tallest Alice. Need maybe concise reasoning then boxed. User says put single name inside boxed. Could include steps and final \\boxed{Alice}. Ensure single name inside.</think>Diana is taller than Alice, Alice is taller than Bob, and Bob is taller than Charlie. Thus the order is Diana > Alice > Bob > Charlie. The second tallest is \\boxed{Alice}."
+    },
+    {
+      "id": 2,
+      "expected": "yes",
+      "correct": true,
+      "output": "We need answer. Syllogism transitive. Yes. Need brief and boxed Yes.</think>Yes. Since every Bloop is a Razzie and every Razzie is a Lazzie, every Bloop must be a Lazzie.\n\n\\boxed{Yes}"
+    },
+    {
+      "id": 3,
+      "expected": "8",
+      "correct": true,
+      "output": "We need answer. Need reason step by step. Classic. Day starts? Each day climbs 3, night slides 2. Net 1 per full day-night. Need day reaches top. At start day n height? After n-1 nights = n-1? Let's see day1 starts 0 climbs to3 not top, slides to1. Day2 starts1 climbs4, slides2. Day3 starts2 climbs5 slides3. Day4 starts3 climbs6 slides4. Day5 starts4 climbs7 slides5. Day6 starts5 climbs8 slides6. Day7 starts6 climbs9 slides7. Day8 starts7 climbs10 reaches top during day. So day 8. Need maybe mention no slide after reaching. Put integer in boxed. Ensure step by step.</think>Each full day-and-night cycle gives a net gain of \\(3-2=1\\) meter.\n\n- After 7 nights, the snail is at \\(7\\) meters.\n- On day 8, it starts at \\(7\\) meters and climbs \\(3\\) meters, reaching \\(10\\) meters before sliding back.\n\nThus, the snail first reaches the top on day \\(\\boxed{8}\\)."
+    },
+    {
+      "id": 4,
+      "expected": "2",
+      "correct": true,
+      "output": "We need answer. Classic: overtake second place -> become second. Need reason briefly and boxed integer. Need be careful \"currently in 2nd place\" you overtake them, you take their position = 2nd. Unless race overtaking means pass, yes. Answer \\boxed{2}. Brief.</think>You take the position of the person you overtake, so you are now in 2nd place.\n\n\\boxed{2}"
+    }
+  ],
+  "summary": {
+    "niah_32k_hits": 10,
+    "niah_32k_total": 10,
+    "niah_64k_hits": 10,
+    "niah_64k_total": 10,
+    "math_correct": 20,
+    "math_total": 20,
+    "code_pass1": 8,
+    "code_total": 10,
+    "logic_correct": 5,
+    "logic_total": 5
+  }
+}
