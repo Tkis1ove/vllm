@@ -54,6 +54,7 @@ from vllm.utils.import_utils import has_cutedsl
 from vllm.utils.math_utils import cdiv, round_up
 from vllm.v1.attention.ops.flashmla import is_flashmla_sparse_supported
 from vllm.v1.worker.workspace import current_workspace_manager
+from vllm.model_executor.kernels.attention.dsa import bishe_coopt_ops as _bishe_coopt
 
 if TYPE_CHECKING:
     from vllm.v1.attention.backends.mla.sparse_swa import DeepseekSparseSWAMetadata
@@ -341,6 +342,8 @@ class DeepseekV4MegaAttnAttention(DeepseekV4FlashMLAAttention):
     ) -> None:
         attn_metadata = get_forward_context().attn_metadata
         if attn_metadata is None:
+            if _bishe_coopt.get_coopt_level() >= 1:
+                _bishe_coopt._get_lib()
             # Warmup dummy run: reserve the prefill workspace, produce zeros.
             self._reserve_prefill_workspace(q)
             output.data.zero_()
@@ -416,6 +419,35 @@ class DeepseekV4MegaAttnAttention(DeepseekV4FlashMLAAttention):
         assert swa_metadata.is_valid_token is not None
         assert self.topk_indices_buffer is not None
         num_decode_tokens = swa_metadata.num_decode_tokens
+        _lvl = _bishe_coopt.get_coopt_level()
+        if _lvl >= 1:
+            buf_idx, buf_lens = _bishe_coopt.get_decode_slot_buffers(self.topk_indices_buffer)
+            out_idx = buf_idx[:num_decode_tokens]
+            out_lens = buf_lens[:num_decode_tokens]
+            bt = flashmla_metadata.block_table[: swa_metadata.num_decodes]
+            bs = flashmla_metadata.block_size // self.compress_ratio
+            valid_u8 = swa_metadata.is_valid_token[:num_decode_tokens].view(torch.uint8)
+            dev = self.topk_indices_buffer.device
+            # Publish L20 decode slot context so L24/28/32/36 Opt-3 fused kernel writes slots directly!
+            if _lvl >= 3 and self.layer_id == self.candidate_source_layer:
+                _bishe_coopt.ACTIVE_DECODE_SLOT_CTX[dev] = (
+                    out_idx, out_lens, swa_metadata.token_to_req_indices, bt, bs, valid_u8, num_decode_tokens
+                )
+            # Check if Opt-3 already fused remap + KV-slot translation for this L24/28/32/36 layer!
+            _is_cand_consumer = (0 <= self.candidate_source_layer < self.layer_id and self.layer_id < 40)
+            _already_done_by_opt3 = (_lvl >= 3 and _is_cand_consumer and dev in _bishe_coopt.ACTIVE_DECODE_SLOT_CTX)
+            if (self.is_index_source or self.layer_id >= 40) and not _already_done_by_opt3:
+                _bishe_coopt.compute_global_topk_slots_cuda(
+                    self.topk_indices_buffer[:num_decode_tokens],
+                    swa_metadata.token_to_req_indices,
+                    bt,
+                    bs,
+                    valid_u8,
+                    out_idx,
+                    out_lens,
+                    sort_slots=(_lvl >= 4),
+                )
+            return self._compressed_kv_cache().unsqueeze(-2), out_idx, out_lens
         indices, lens = compute_global_topk_indices_and_lens(
             self.topk_indices_buffer[:num_decode_tokens],
             swa_metadata.token_to_req_indices,
@@ -577,18 +609,68 @@ class DeepseekV4MegaAttnAttention(DeepseekV4FlashMLAAttention):
             first, last = num_decodes + chunk_start, num_decodes + chunk_end
             qs = int(query_start_loc_cpu[first] - prefill_token_base)
             qe = int(query_start_loc_cpu[last] - prefill_token_base)
-            combined_indices, combined_lens = combine_topk_swa_indices(
-                topk_indices[qs:qe],
-                query_start_loc[first : last + 1],
-                seq_lens[chunk_start:chunk_end],
-                gather_lens[chunk_start:chunk_end],
-                self.window_size,
-                self.compress_ratio,
-                top_k,
-                chunk_m,
-                chunk_n,
-                out=(idx_ws[: qe - qs], lens_ws[: qe - qs]),
-            )
+            if _bishe_coopt.get_coopt_level() >= 1:
+                n_tok = qe - qs
+                if swa_only:
+                    combined_indices = idx_ws[:n_tok]
+                    combined_lens = lens_ws[:n_tok]
+                    _bishe_coopt.combine_topk_swa_zero_fill_cuda(
+                        topk_indices[qs:qe],
+                        query_start_loc[first : last + 1],
+                        seq_lens[chunk_start:chunk_end],
+                        gather_lens[chunk_start:chunk_end],
+                        self.window_size,
+                        self.compress_ratio,
+                        top_k,
+                        chunk_m,
+                        chunk_n,
+                        combined_indices,
+                        combined_lens,
+                    )
+                else:
+                    # Opt-1b: Zero-fill CUDA combine + cross-layer reuse keyed by shared step tensor ptrs!
+                    dev = topk_indices.device
+                    p_key = (id(self.topk_indices_buffer), dev)
+                    comb_w = idx_ws.shape[1]
+                    entry = _bishe_coopt.PREFILL_COMB_CACHE.get(p_key)
+                    if entry is None or entry[1].shape[0] < self.max_num_batched_tokens or entry[1].shape[1] != comb_w:
+                        entry = [
+                            None,
+                            torch.empty((self.max_num_batched_tokens, comb_w), dtype=torch.int32, device=dev),
+                            torch.empty((self.max_num_batched_tokens,), dtype=torch.int32, device=dev),
+                        ]
+                        _bishe_coopt.PREFILL_COMB_CACHE[p_key] = entry
+                    tag = (query_start_loc.data_ptr(), seq_lens.data_ptr(), self.index_source_layer_id, chunk, self.compress_ratio)
+                    combined_indices = entry[1][:n_tok]
+                    combined_lens = entry[2][:n_tok]
+                    if self.is_index_source or entry[0] != tag:
+                        _bishe_coopt.combine_topk_swa_zero_fill_cuda(
+                            topk_indices[qs:qe],
+                            query_start_loc[first : last + 1],
+                            seq_lens[chunk_start:chunk_end],
+                            gather_lens[chunk_start:chunk_end],
+                            self.window_size,
+                            self.compress_ratio,
+                            top_k,
+                            chunk_m,
+                            chunk_n,
+                            combined_indices,
+                            combined_lens,
+                        )
+                        entry[0] = tag
+            else:
+                combined_indices, combined_lens = combine_topk_swa_indices(
+                    topk_indices[qs:qe],
+                    query_start_loc[first : last + 1],
+                    seq_lens[chunk_start:chunk_end],
+                    gather_lens[chunk_start:chunk_end],
+                    self.window_size,
+                    self.compress_ratio,
+                    top_k,
+                    chunk_m,
+                    chunk_n,
+                    out=(idx_ws[: qe - qs], lens_ws[: qe - qs]),
+                )
             chunk_out = _token_slice(out, token_base + qs, token_base + qe)
             # Mega attention over the gathered non-paged bf16 KV (RoPE already
             # applied), in place into this chunk's token range. `indices`

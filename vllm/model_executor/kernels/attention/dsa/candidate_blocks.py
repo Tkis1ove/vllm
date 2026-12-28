@@ -11,6 +11,7 @@ from vllm.model_executor.layers.indexer_topk import (
 )
 from vllm.triton_utils import tl, triton
 from vllm.utils.math_utils import round_up
+from vllm.model_executor.kernels.attention.dsa import bishe_coopt_ops as _bishe_coopt
 
 
 @triton.jit
@@ -177,6 +178,28 @@ def select_candidate_blocks(
         out.fill_(-1)
         return
     nblocks = triton.cdiv(width, block_size)
+    if (
+        _bishe_coopt.get_coopt_level() >= 2
+        and logits.is_cuda
+        and logits.dtype == torch.bfloat16
+        and block_size == 8
+        and has_deep_select()
+        and nblocks >= topk_blocks
+    ):
+        in_align, out_align = get_deep_select_stride_requirement()
+        padded = round_up(nblocks, in_align // 2)
+        scores = logits.new_empty((rows, padded), dtype=torch.bfloat16)[:, :nblocks]
+        if (
+            out.stride(1) == 1
+            and out.stride(0) * out.element_size() % out_align == 0
+            and is_deep_select_supported(scores, topk_blocks)
+        ):
+            valid_blocks = torch.empty(rows, dtype=torch.int32, device=logits.device)
+            _bishe_coopt.block_max_bf16_split_cuda(
+                logits, row_ks, row_ke, scores, valid_blocks, row_repeat
+            )
+            deep_select_topk(scores, topk_blocks, end=valid_blocks, output_idx=out)
+            return
     score_dtype = score_dtype or logits.dtype
     # Logits are max_model_len wide (CUDA-graph static) but rows are shorter:
     # DeepSelect stops at each row's valid block count. Order does not matter.

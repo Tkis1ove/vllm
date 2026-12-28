@@ -32,6 +32,7 @@ from vllm.model_executor.layers.indexer_topk import (
 )
 from vllm.platforms import current_platform
 from vllm.triton_utils import tl, triton
+from vllm.model_executor.kernels.attention.dsa import bishe_coopt_ops as _bishe_coopt
 from vllm.utils.deep_gemm import (
     fp8_fp4_paged_sparse_mqa_logits,
     fp8_fp4_sparse_mqa_logits,
@@ -266,6 +267,7 @@ def sparse_topk_remap(
     topk_indices: torch.Tensor,
     *,
     col_indices: torch.Tensor,
+    is_decode: bool = False,
 ) -> None:
     """Row top-k over sparse logits, remapped to request-local positions.
 
@@ -296,6 +298,21 @@ def sparse_topk_remap(
     assert end.dtype == torch.int32 and end.shape == (rows,)
     cols = col_indices[:rows]
     deep_select_topk(logits, topk_tokens, end=end, output_idx=cols)
+    _lvl = _bishe_coopt.get_coopt_level()
+    if _lvl >= 3 and logits.is_cuda and sparse_block_kv == 8:
+        if is_decode:
+            ctx = _bishe_coopt.ACTIVE_DECODE_SLOT_CTX.get(logits.device)
+            if ctx is not None and ctx[6] == rows:
+                out_idx, out_lens, t2r, bt, bs, valid_u8, _ = ctx
+                _bishe_coopt.fused_remap_and_kv_slots_cuda(
+                    cols, sparse_indices, row_ks, None, width, sparse_block_kv, topk_tokens,
+                    out_idx, out_lens, t2r, bt, bs, valid_u8, sort_slots=(_lvl >= 4)
+                )
+                return
+        _bishe_coopt.fused_remap_and_kv_slots_cuda(
+            cols, sparse_indices, row_ks, topk_indices, width, sparse_block_kv, topk_tokens
+        )
+        return
     _sparse_topk_remap_kernel[(rows,)](
         cols,
         cols.stride(0),
@@ -497,5 +514,6 @@ def sparse_mqa_logits_paged_decode(
         topk_tokens,
         topk_indices,
         col_indices=col_indices,
+        is_decode=True,
     )
     return kernel_metadata

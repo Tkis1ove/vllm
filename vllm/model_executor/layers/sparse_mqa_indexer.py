@@ -37,6 +37,7 @@ from vllm.v1.attention.backends.mla.sparse_indexer import (
     DeepseekV41SparseIndexerMetadata,
 )
 from vllm.v1.worker.workspace import current_workspace_manager
+from vllm.model_executor.kernels.attention.dsa import bishe_coopt_ops as _bishe_coopt
 
 
 def _prefill_k_workspaces(
@@ -160,7 +161,18 @@ class SparseMQAIndexer(nn.Module):
         kv_cache = self.k_cache.kv_cache
         topk_tokens = self.topk_tokens
         topk_indices_buffer = self.topk_indices_buffer
-        topk_indices_buffer[: hidden_states.shape[0]] = -1
+        _lvl = _bishe_coopt.get_coopt_level()
+        if metadata.num_decodes == 0:
+            _bishe_coopt.ACTIVE_DECODE_SLOT_CTX.pop(hidden_states.device, None)
+        _skip_clear = (
+            _lvl >= 3
+            and metadata.num_prefills == 0
+            and metadata.num_decodes > 0
+            and metadata.sparse_decode is not None
+            and metadata.sparse_decode.row_ke.shape[0] == hidden_states.shape[0]
+        )
+        if not _skip_clear:
+            topk_indices_buffer[: hidden_states.shape[0]] = -1
         sparse_block_kv = metadata.sparse_block_kv
 
         if metadata.num_prefills > 0:
