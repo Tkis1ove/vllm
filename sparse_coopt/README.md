@@ -55,7 +55,7 @@ python3 sparse_coopt/benchmarks/analyze_pdl_overlap.py --results-dir sparse_coop
 
 ## 4. 4×B300 (TP=4) 552B 5-Repeat Unprofiled End-to-End Results (Complete 12-Config Matrix: Exp A & Exp B)
 
-All **12 tested configurations** for both **Exp A (Standard Online E2E)** and **Exp B (Isolated Simultaneous Pure-Decode Window)** are reported in full (`mean ± std`, locked at 2032 MHz, `--no-enable-prefix-caching`, ZERO profiler during timing). Significance tags (`SIG` vs `BND`) test whether C0 and C3 95% Student-t CIs are disjoint. Note that **Opt-1 (`COOPT=1`) alone captures most E2E gain**, and differences among `C1/C2/C3/C4` on many configs lie within 5-trial noise; `C3` vs `C0` is directionally positive on all 12 configs.
+All **12 tested configurations** for both **Exp A (Standard Online E2E)** and **Exp B (Isolated Simultaneous Pure-Decode Window)** are reported in full (`mean ± std`, locked at 2032 MHz, `--no-enable-prefix-caching`, ZERO profiler during timing). Tags (`CI-SEP` vs `BND`) indicate whether independent C0 and C3 95% Student-t CIs are fully separated (non-overlapping, not a paired test). Note that **Opt-1 (`COOPT=1`) alone captures most E2E gain**, and differences among `C1/C2/C3/C4` on many configs lie within 5-trial noise; `C3` vs `C0` is directionally positive on all 12 configs, with 95% CIs separated on C=1 Exp A 32K/64K, C=1 Exp B 32K/64K/112K, Exp B 112K/C8, and multi-C Exp A 32K/64K (while Exp A 112K/C1 and several high-C Exp B points are at boundary).
 
 | Protocol & Config | Vanilla (C0) | Opt-1 (C1) | Opt-1+2 (C2) | Opt-1~3 (C3) | Opt-1~4 (C4) | C3 vs C0 (95% CI) |
 |---|---:|---:|---:|---:|---:|---:|
@@ -63,28 +63,28 @@ All **12 tested configurations** for both **Exp A (Standard Online E2E)** and **
 | Exp B 4K C=1 TPOT (ms) | 3.795±0.024 (256 tok/s) | 3.743±0.036 (261 tok/s) | 3.751±0.027 (260 tok/s) | 3.751±0.072 (259 tok/s) | 3.795±0.070 (256 tok/s) | **-1.17%** (BND) |
 | Exp A 16K C=1 TPOT (ms) | 3.823±0.007 (p50:3.823) | 3.777±0.024 (p50:3.772) | 3.768±0.019 (p50:3.763) | 3.774±0.038 (p50:3.759) | 3.769±0.006 (p50:3.766) | **-1.28%** (BND) |
 | Exp B 16K C=1 TPOT (ms) | 3.817±0.006 (253 tok/s) | 3.761±0.016 (259 tok/s) | 3.744±0.016 (258 tok/s) | 3.773±0.055 (257 tok/s) | 3.758±0.004 (257 tok/s) | **-1.16%** (BND) |
-| Exp A 32K C=1 TPOT (ms) | 3.856±0.031 (p50:3.845) | 3.778±0.010 (p50:3.780) | 3.787±0.012 (p50:3.787) | 3.781±0.010 (p50:3.778) | 3.790±0.006 (p50:3.788) | **-1.93%** (SIG) |
-| Exp B 32K C=1 TPOT (ms) | 3.849±0.041 (254 tok/s) | 3.768±0.011 (256 tok/s) | 3.775±0.008 (255 tok/s) | 3.770±0.011 (256 tok/s) | 3.783±0.013 (255 tok/s) | **-2.06%** (SIG) |
-| Exp A 64K C=1 TPOT (ms) | 3.871±0.007 (p50:3.875) | 3.831±0.007 (p50:3.831) | 3.794±0.006 (p50:3.794) | 3.794±0.007 (p50:3.791) | 3.812±0.009 (p50:3.815) | **-1.99%** (SIG) |
-| Exp B 64K C=1 TPOT (ms) | 3.858±0.007 (253 tok/s) | 3.811±0.011 (256 tok/s) | 3.782±0.008 (256 tok/s) | 3.780±0.010 (257 tok/s) | 3.794±0.008 (256 tok/s) | **-2.04%** (SIG) |
+| Exp A 32K C=1 TPOT (ms) | 3.856±0.031 (p50:3.845) | 3.778±0.010 (p50:3.780) | 3.787±0.012 (p50:3.787) | 3.781±0.010 (p50:3.778) | 3.790±0.006 (p50:3.788) | **-1.93%** (CI-SEP) |
+| Exp B 32K C=1 TPOT (ms) | 3.849±0.041 (254 tok/s) | 3.768±0.011 (256 tok/s) | 3.775±0.008 (255 tok/s) | 3.770±0.011 (256 tok/s) | 3.783±0.013 (255 tok/s) | **-2.06%** (CI-SEP) |
+| Exp A 64K C=1 TPOT (ms) | 3.871±0.007 (p50:3.875) | 3.831±0.007 (p50:3.831) | 3.794±0.006 (p50:3.794) | 3.794±0.007 (p50:3.791) | 3.812±0.009 (p50:3.815) | **-1.99%** (CI-SEP) |
+| Exp B 64K C=1 TPOT (ms) | 3.858±0.007 (253 tok/s) | 3.811±0.011 (256 tok/s) | 3.782±0.008 (256 tok/s) | 3.780±0.010 (257 tok/s) | 3.794±0.008 (256 tok/s) | **-2.04%** (CI-SEP) |
 | Exp A 112K C=1 TPOT (ms) | 3.959±0.173 (p50:3.878) | 3.936±0.216 (p50:3.844) | 3.949±0.294 (p50:3.822) | 3.885±0.174 (p50:3.814) | 3.902±0.183 (p50:3.817) | **-1.86%** (BND) |
-| Exp B 112K C=1 TPOT (ms) | 3.863±0.005 (250 tok/s) | 3.824±0.006 (254 tok/s) | 3.801±0.013 (254 tok/s) | 3.794±0.008 (253 tok/s) | 3.805±0.006 (252 tok/s) | **-1.78%** (SIG) |
-| Exp A 32K C=8 TPOT (ms) | 14.453±0.048 (p50:14.432) | 14.259±0.071 (p50:14.265) | 14.246±0.061 (p50:14.237) | 14.242±0.119 (p50:14.227) | 14.260±0.092 (p50:14.240) | **-1.46%** (SIG) |
+| Exp B 112K C=1 TPOT (ms) | 3.863±0.005 (250 tok/s) | 3.824±0.006 (254 tok/s) | 3.801±0.013 (254 tok/s) | 3.794±0.008 (253 tok/s) | 3.805±0.006 (252 tok/s) | **-1.78%** (CI-SEP) |
+| Exp A 32K C=8 TPOT (ms) | 14.453±0.048 (p50:14.432) | 14.259±0.071 (p50:14.265) | 14.246±0.061 (p50:14.237) | 14.242±0.119 (p50:14.227) | 14.260±0.092 (p50:14.240) | **-1.46%** (CI-SEP) |
 | Exp B 32K C=8 TPOT (ms) | 5.175±0.059 (1531 tok/s) | 5.044±0.085 (1567 tok/s) | 5.018±0.095 (1571 tok/s) | 5.039±0.143 (1555 tok/s) | 5.028±0.100 (1568 tok/s) | **-2.62%** (BND) |
-| Exp A 32K C=16 TPOT (ms) | 26.040±0.056 (p50:26.045) | 25.791±0.104 (p50:25.793) | 25.787±0.050 (p50:25.783) | 25.778±0.068 (p50:25.752) | 25.811±0.090 (p50:25.850) | **-1.01%** (SIG) |
+| Exp A 32K C=16 TPOT (ms) | 26.040±0.056 (p50:26.045) | 25.791±0.104 (p50:25.793) | 25.787±0.050 (p50:25.783) | 25.778±0.068 (p50:25.752) | 25.811±0.090 (p50:25.850) | **-1.01%** (CI-SEP) |
 | Exp B 32K C=16 TPOT (ms) | 5.614±0.086 (2736 tok/s) | 5.537±0.179 (2750 tok/s) | 5.565±0.083 (2748 tok/s) | 5.548±0.091 (2758 tok/s) | 5.561±0.148 (2767 tok/s) | **-1.18%** (BND) |
-| Exp A 32K C=32* TPOT (ms) | 46.648±0.031 (p50:46.661) | 46.237±0.059 (p50:46.224) | 46.213±0.031 (p50:46.216) | 46.200±0.049 (p50:46.196) | 46.214±0.047 (p50:46.233) | **-0.96%** (SIG) |
+| Exp A 32K C=32* TPOT (ms) | 46.648±0.031 (p50:46.661) | 46.237±0.059 (p50:46.224) | 46.213±0.031 (p50:46.216) | 46.200±0.049 (p50:46.196) | 46.214±0.047 (p50:46.233) | **-0.96%** (CI-SEP) |
 | Exp B 32K C=32* TPOT (ms) | 7.685±0.116 (4133 tok/s) | 7.502±0.122 (4236 tok/s) | 7.464±0.130 (4265 tok/s) | 7.542±0.138 (4217 tok/s) | 7.507±0.103 (4238 tok/s) | **-1.86%** (BND) |
-| Exp A 64K C=8 TPOT (ms) | 24.606±0.071 (p50:24.610) | 24.354±0.088 (p50:24.378) | 24.339±0.051 (p50:24.327) | 24.342±0.025 (p50:24.337) | 24.320±0.052 (p50:24.344) | **-1.07%** (SIG) |
+| Exp A 64K C=8 TPOT (ms) | 24.606±0.071 (p50:24.610) | 24.354±0.088 (p50:24.378) | 24.339±0.051 (p50:24.327) | 24.342±0.025 (p50:24.337) | 24.320±0.052 (p50:24.344) | **-1.07%** (CI-SEP) |
 | Exp B 64K C=8 TPOT (ms) | 5.203±0.091 (1497 tok/s) | 5.074±0.101 (1534 tok/s) | 5.090±0.036 (1549 tok/s) | 5.063±0.056 (1553 tok/s) | 5.031±0.045 (1559 tok/s) | **-2.68%** (BND) |
-| Exp A 64K C=16* TPOT (ms) | 45.483±0.020 (p50:45.489) | 45.075±0.044 (p50:45.097) | 45.025±0.045 (p50:45.012) | 45.011±0.043 (p50:45.024) | 45.032±0.030 (p50:45.019) | **-1.04%** (SIG) |
+| Exp A 64K C=16* TPOT (ms) | 45.483±0.020 (p50:45.489) | 45.075±0.044 (p50:45.097) | 45.025±0.045 (p50:45.012) | 45.011±0.043 (p50:45.024) | 45.032±0.030 (p50:45.019) | **-1.04%** (CI-SEP) |
 | Exp B 64K C=16* TPOT (ms) | 5.867±0.111 (2695 tok/s) | 5.562±0.071 (2850 tok/s) | 5.703±0.073 (2778 tok/s) | 5.642±0.087 (2809 tok/s) | 5.580±0.132 (2832 tok/s) | **-3.82%** (BND) |
-| Exp A 64K C=32* TPOT (ms) | 59.460±0.041 (p50:59.445) | 58.951±0.063 (p50:58.975) | 58.919±0.069 (p50:58.908) | 58.943±0.040 (p50:58.944) | 58.940±0.052 (p50:58.957) | **-0.87%** (SIG) |
+| Exp A 64K C=32* TPOT (ms) | 59.460±0.041 (p50:59.445) | 58.951±0.063 (p50:58.975) | 58.919±0.069 (p50:58.908) | 58.943±0.040 (p50:58.944) | 58.940±0.052 (p50:58.957) | **-0.87%** (CI-SEP) |
 | Exp B 64K C=32* TPOT (ms) | 7.685±0.070 (4126 tok/s) | 7.509±0.098 (4233 tok/s) | 7.535±0.107 (4217 tok/s) | 7.444±0.169 (4268 tok/s) | 7.421±0.190 (4289 tok/s) | **-3.13%** (BND) |
 | Exp A 112K C=8* TPOT (ms) | 41.496±2.913 (p50:40.210) | 41.123±2.885 (p50:39.863) | 41.088±2.873 (p50:39.831) | 41.134±3.046 (p50:39.798) | 41.069±2.864 (p50:39.805) | **-0.87%** (BND) |
-| Exp B 112K C=8* TPOT (ms) | 5.344±0.094 (1482 tok/s) | 5.182±0.102 (1530 tok/s) | 5.176±0.103 (1536 tok/s) | 5.155±0.043 (1541 tok/s) | 5.231±0.093 (1520 tok/s) | **-3.53%** (SIG) |
+| Exp B 112K C=8* TPOT (ms) | 5.344±0.094 (1482 tok/s) | 5.182±0.102 (1530 tok/s) | 5.176±0.103 (1536 tok/s) | 5.155±0.043 (1541 tok/s) | 5.231±0.093 (1520 tok/s) | **-3.53%** (CI-SEP) |
 
-> `*` High-concurrency Exp B rows use extended-output pure-decode captures (`highc_pure_decode_5trials.json`, 6,800–13,440 simultaneous ITL samples/config). Exp A `112K C=1` (`std=0.173 ms`) and `112K C=8` (`std=2.913 ms`) reflect a single-trial long-prefill scheduling tail spike present across all 5 levels (while medians and Exp B stay tight: `std=0.005–0.008 ms` at `112K C=1`).
+> `*` High-concurrency Exp B rows use extended-output pure-decode captures (`highc_pure_decode_5trials.json`, 6,800–13,440 simultaneous ITL samples/config). Exp A `112K C=1` (`std=0.173 ms`) and `112K C=8` (`std=2.913 ms`) reflect a single-trial long-prefill scheduling tail spike present across all 5 levels (while medians and Exp B stay tight: `std=0.005–0.013 ms` across C0..C4 at `112K C=1`).
 
 ## 5. Isolated PyTorch Profiler Breakdown & Blackwell SM103 PDL Overlap Forensics
 
@@ -106,7 +106,7 @@ All **12 tested configurations** for both **Exp A (Standard Online E2E)** and **
 | 112K C8 Opt-1~3 (COOPT=3) | 372.4 | 20.7 | 393.1 | 126.2 | 86.5 | 49.3 | 262.0 | 655.1 | 84/44 | 257.8 |
 | 112K C8 Opt-1~4 (COOPT=4) | 370.5 | 20.7 | 391.2 | 126.6 | 86.5 | 58.7 | 271.8 | 663.1 | 84/44 | 256.3 |
 
-> **Key Micro-Architecture Finding (Why Apparent `SwapAB` Rises `+24 us`):** Per-layer Chrome Trace timestamp forensics (`benchmarks/analyze_pdl_overlap.py` → `results_v4/pdl_overlap_forensics.json` & `.csv`) show that on the 8 index-source layers, `SwapAB` is virtually unchanged (`9.20 → 9.25 us`, `gap≈+0.04 us`). On the **30 consumer layers** where Opt-1a removes `_compute_global_topk`, `SwapAB` directly follows `QNormRope` with a negative timestamp gap (`gap ≈ -1.39 us`), which is **highly consistent with Blackwell Programmatic Dependent Launch (PDL) overlap**: apparent `SwapAB` self-duration rises by `+24 us`, while critical-path wall time `QNormRope.end → SwapAB.end` drops from `361.8 → 261.3 us` (`-100.5 us/step`).
+> **Key Micro-Architecture Finding (Why Apparent `SwapAB` Rises `+24 us`):** Per-layer Chrome Trace timestamp forensics (`benchmarks/analyze_pdl_overlap.py` → `results_v4/pdl_overlap_forensics.json` & `.csv`) show that on the 8 index-source layers, `SwapAB` is virtually unchanged (`9.20 → 9.25 us`, `gap≈+0.04 us`). On the **30 consumer layers** where Opt-1a removes `_compute_global_topk`, `SwapAB` directly follows `QNormRope` with a negative timestamp gap (`gap ≈ -1.39 us`), which is **highly consistent with Blackwell Programmatic Dependent Launch (PDL) overlap**: apparent `SwapAB` self-duration rises by `+24 us`, while critical-path wall time `QNormRope.end → SwapAB.end` drops from `361.8 → 261.3 us` (`-100.5 us/step`). Note: this is timing-level forensic evidence (not CUPTI/PTX PDL event attributes); raw compressed `.pt.trace.json.gz` files are excluded from Git due to size, so `pdl_overlap_forensics.csv` contains per-trace summaries and full recomputation requires re-capturing 4-GPU traces via `reproduce.sh`.
 
 ## 6. NVTX-Scoped Cold-L2 Nsight Compute (`ncu 13.0`) Hardware Counters
 
