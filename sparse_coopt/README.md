@@ -16,8 +16,8 @@ All custom auxiliary CUDA kernels use a **low-SMEM design** (`1.0–1.1 KiB` for
 | Vanilla | `0` | Pure upstream `vllm==0.36.0` | Baseline reference | Baseline |
 | Opt-1 | `1` | **Opt-1a**: Cross-layer Decode KV-slot cache (`38→8` launches/step) + `int4` kernel (`1.1 KiB`)<br>**Opt-1b**: Target-layer Prefill zero-fill combine + 5-tuple cache (`640→80` target launches) | Bit-exact (`torch.equal`) | Integrated |
 | Opt-1+2 | `2` | + **Opt-2**: L20 multi-CTA `uint4`/`__hmax2` BF16 block-max (`1.0 KiB`) unlocking upstream BF16 DeepSelect Top-2048 (`212 KiB`); upstream `_expand_candidates` retained | Exact BF16 score multiset (`16/16`, `8/8`; boundary ties only) | Integrated |
-| **Opt-1~3** | **`3`** | + **Opt-3**: L24/28/32/36 fused remap + direct paged KV-slot output (`8→4` standalone slot launches) + skip `4× fill_(-1)` with `is_decode` guard | Bit-exact (`torch.equal`) | **Integrated (best on tested B300+NVFP4)** |
-| Opt-1~4 | `4` | + **Opt-4**: 256-thread `3.1 KiB` SMEM 512-slot ascending Bitonic Sort | Exact multiset, ascending | Optional switch (net negative on B300+NVFP4) |
+| **Opt-1~3** | **`3`** | + **Opt-3**: L24/28/32/36 fused remap + direct paged KV-slot output (`8→4` standalone slot launches) + skip `4× fill_(-1)` with `is_decode` guard | Bit-exact (`torch.equal`) | **Integrated (candidate full-aux config; Opt-1 alone gets most E2E gain)** |
+| Opt-1~4 | `4` | + **Opt-4**: 256-thread `3.1 KiB` SMEM 512-slot ascending Bitonic Sort | Exact multiset, ascending | Optional switch (micro-level net negative; 5-trial E2E indistinguishable from C3) |
 
 ## 2. Reproducible Verification & One-Click Build
 
@@ -34,13 +34,16 @@ python3 sparse_coopt/tests/test_v3_cudagraph_bench.py --trials 10 --out sparse_c
 # 4. Run full one-click reproduction (set BISHE_MODEL_PATH for 4-GPU 5-tier ablation)
 export BISHE_MODEL_PATH=/path/to/DeepSeek-V4.1-Flash
 bash sparse_coopt/reproduce.sh
+
+# 5. Recompute per-layer PDL timestamp forensics (JSON + CSV) from Chrome traces
+python3 sparse_coopt/benchmarks/analyze_pdl_overlap.py --results-dir sparse_coopt/results_v4
 ```
 
 ## 3. Single-GPU B300 10-Trial Locked-Clock CUDA Graph Microbenchmark
 
 | Benchmark Case | Path / Scope | Upstream (us) | Co-Opt (us) | Speedup | Verified Correctness |
 |---|---|---:|---:|---:|---|
-| Opt-1a Decode Slots (B=16, 38→8) | Production / step | 49.59 | 16.30 | 3.04× | Bit-exact |
+| Opt-1a Decode Slots (B=16, 38×→8×) | Production / step (1× in parens) | 49.59 (1.30/call) | 16.30 (2.04/call) | 3.04× | Bit-exact (wins by cutting 38→8 launches) |
 | Opt-1b Prefill Combine (Q=4096, 1×) | Production / single call | 7.62±0.02 | 5.55±0.02 | 1.37× | Bit-exact (`6.52×` per 38→8 chunk) |
 | Opt-2 L20 (B=16, 64K) Block+Top2048 | Production / select-only | 8.97 | 7.16 | 1.25× | overlap=1.000, score-exact 16/16 |
 | Opt-2 L20 (B=8, 112K) Block+Top2048 | Production / select-only | 17.21 | 8.38 | 2.05× | overlap=0.9937 (min 0.9893), score-exact 8/8 |
@@ -50,27 +53,38 @@ bash sparse_coopt/reproduce.sh
 | Opt-4 L24 Group +Sort (B=16) | Optional / group | 12.01 | 9.55 | 1.26× | Exact multiset, sorted |
 | **[Prototype, NOT in prod]** `expand_sort_2048` (112K B=16) | Exploratory only | 7.75 | 9.93 | **0.78× (slower)** | Not integrated in production |
 
-## 4. 4×B300 (TP=4) 552B 5-Repeat Unprofiled End-to-End Results (Exp A & Exp B)
+## 4. 4×B300 (TP=4) 552B 5-Repeat Unprofiled End-to-End Results (Complete 12-Config Matrix: Exp A & Exp B)
 
-Both **Exp A (Standard Online E2E)** and **Exp B (Isolated Simultaneous Pure-Decode Window)** are reported side-by-side (`mean ± std`, locked at 2032 MHz, `--no-enable-prefix-caching`, ZERO profiler during timing):
+All **12 tested configurations** for both **Exp A (Standard Online E2E)** and **Exp B (Isolated Simultaneous Pure-Decode Window)** are reported in full (`mean ± std`, locked at 2032 MHz, `--no-enable-prefix-caching`, ZERO profiler during timing). Significance tags (`SIG` vs `BND`) test whether C0 and C3 95% Student-t CIs are disjoint. Note that **Opt-1 (`COOPT=1`) alone captures most E2E gain**, and differences among `C1/C2/C3/C4` on many configs lie within 5-trial noise; `C3` vs `C0` is directionally positive on all 12 configs.
 
-| Protocol & Config | Vanilla (C0) | Opt-1 (C1) | Opt-1+2 (C2) | Opt-1~3 (C3) | Opt-1~4 (C4) | C3 vs C0 |
+| Protocol & Config | Vanilla (C0) | Opt-1 (C1) | Opt-1+2 (C2) | Opt-1~3 (C3) | Opt-1~4 (C4) | C3 vs C0 (95% CI) |
 |---|---:|---:|---:|---:|---:|---:|
-| Exp A C=1 32K TPOT (ms) | 3.856±0.031 | 3.778±0.010 | 3.787±0.012 | 3.781±0.010 | 3.790±0.006 | **-1.93%** |
-| Exp B C=1 32K TPOT (ms) | 3.849±0.041 | 3.768±0.011 | 3.775±0.008 | 3.770±0.011 | 3.783±0.013 | **-2.06%** |
-| Exp A C=1 64K TPOT (ms) | 3.871±0.007 | 3.831±0.007 | 3.794±0.006 | 3.794±0.007 | 3.812±0.009 | **-1.99%** |
-| Exp B C=1 64K TPOT (ms) | 3.858±0.007 | 3.811±0.011 | 3.782±0.008 | 3.780±0.010 | 3.794±0.008 | **-2.04%** |
-| Exp B C=1 112K TPOT (ms) | 3.863±0.005 | 3.824±0.006 | 3.801±0.013 | 3.794±0.008 | 3.805±0.006 | **-1.78%** |
-| Exp A 32K C=8 TPOT (ms) | 14.453±0.048 | 14.259±0.071 | 14.246±0.061 | 14.242±0.119 | 14.260±0.092 | **-1.46%** |
-| Exp B 32K C=8 TPOT (ms) | 5.175±0.059 | 5.044±0.085 | 5.018±0.095 | 5.039±0.143 | 5.028±0.100 | **-2.62%** |
-| Exp B 32K C=16 TPOT (ms) | 5.614±0.086 | 5.537±0.179 | 5.565±0.083 | 5.548±0.091 | 5.561±0.148 | **-1.18%** |
-| Exp B 32K C=32 TPOT (ms) | 7.685±0.116 | 7.502±0.122 | 7.464±0.130 | 7.542±0.138 | 7.507±0.103 | **-1.86%** |
-| Exp B 64K C=8 TPOT (ms) | 5.203±0.091 | 5.074±0.101 | 5.090±0.036 | 5.063±0.056 | 5.031±0.045 | **-2.68%** |
-| Exp B 64K C=16 TPOT (ms) | 5.867±0.111 | 5.562±0.071 | 5.703±0.073 | 5.642±0.087 | 5.580±0.132 | **-3.82%** |
-| Exp A 64K C=32 TPOT (ms) | 59.460±0.041 | 58.951±0.063 | 58.919±0.069 | 58.943±0.040 | 58.940±0.052 | **-0.87%** |
-| Exp B 64K C=32 TPOT (ms) | 7.685±0.070 | 7.509±0.098 | 7.535±0.107 | 7.444±0.169 | 7.421±0.190 | **-3.13%** |
-| Exp B 64K C=32 Window (tok/s) | 4126.1±40.9 | 4232.7±60.4 | 4216.9±66.4 | 4268.2±101.0 | 4288.6±115.7 | **+3.44%** |
-| Exp B 112K C=8 TPOT (ms) | 5.344±0.094 | 5.182±0.102 | 5.176±0.103 | 5.155±0.043 | 5.231±0.093 | **-3.53%** |
+| Exp A 4K C=1 TPOT (ms) | 3.810±0.042 (p50:3.795) | 3.732±0.025 (p50:3.718) | 3.765±0.032 (p50:3.763) | 3.795±0.077 (p50:3.797) | 3.790±0.041 (p50:3.789) | **-0.39%** (BND) |
+| Exp B 4K C=1 TPOT (ms) | 3.795±0.024 (256 tok/s) | 3.743±0.036 (261 tok/s) | 3.751±0.027 (260 tok/s) | 3.751±0.072 (259 tok/s) | 3.795±0.070 (256 tok/s) | **-1.17%** (BND) |
+| Exp A 16K C=1 TPOT (ms) | 3.823±0.007 (p50:3.823) | 3.777±0.024 (p50:3.772) | 3.768±0.019 (p50:3.763) | 3.774±0.038 (p50:3.759) | 3.769±0.006 (p50:3.766) | **-1.28%** (BND) |
+| Exp B 16K C=1 TPOT (ms) | 3.817±0.006 (253 tok/s) | 3.761±0.016 (259 tok/s) | 3.744±0.016 (258 tok/s) | 3.773±0.055 (257 tok/s) | 3.758±0.004 (257 tok/s) | **-1.16%** (BND) |
+| Exp A 32K C=1 TPOT (ms) | 3.856±0.031 (p50:3.845) | 3.778±0.010 (p50:3.780) | 3.787±0.012 (p50:3.787) | 3.781±0.010 (p50:3.778) | 3.790±0.006 (p50:3.788) | **-1.93%** (SIG) |
+| Exp B 32K C=1 TPOT (ms) | 3.849±0.041 (254 tok/s) | 3.768±0.011 (256 tok/s) | 3.775±0.008 (255 tok/s) | 3.770±0.011 (256 tok/s) | 3.783±0.013 (255 tok/s) | **-2.06%** (SIG) |
+| Exp A 64K C=1 TPOT (ms) | 3.871±0.007 (p50:3.875) | 3.831±0.007 (p50:3.831) | 3.794±0.006 (p50:3.794) | 3.794±0.007 (p50:3.791) | 3.812±0.009 (p50:3.815) | **-1.99%** (SIG) |
+| Exp B 64K C=1 TPOT (ms) | 3.858±0.007 (253 tok/s) | 3.811±0.011 (256 tok/s) | 3.782±0.008 (256 tok/s) | 3.780±0.010 (257 tok/s) | 3.794±0.008 (256 tok/s) | **-2.04%** (SIG) |
+| Exp A 112K C=1 TPOT (ms) | 3.959±0.173 (p50:3.878) | 3.936±0.216 (p50:3.844) | 3.949±0.294 (p50:3.822) | 3.885±0.174 (p50:3.814) | 3.902±0.183 (p50:3.817) | **-1.86%** (BND) |
+| Exp B 112K C=1 TPOT (ms) | 3.863±0.005 (250 tok/s) | 3.824±0.006 (254 tok/s) | 3.801±0.013 (254 tok/s) | 3.794±0.008 (253 tok/s) | 3.805±0.006 (252 tok/s) | **-1.78%** (SIG) |
+| Exp A 32K C=8 TPOT (ms) | 14.453±0.048 (p50:14.432) | 14.259±0.071 (p50:14.265) | 14.246±0.061 (p50:14.237) | 14.242±0.119 (p50:14.227) | 14.260±0.092 (p50:14.240) | **-1.46%** (SIG) |
+| Exp B 32K C=8 TPOT (ms) | 5.175±0.059 (1531 tok/s) | 5.044±0.085 (1567 tok/s) | 5.018±0.095 (1571 tok/s) | 5.039±0.143 (1555 tok/s) | 5.028±0.100 (1568 tok/s) | **-2.62%** (BND) |
+| Exp A 32K C=16 TPOT (ms) | 26.040±0.056 (p50:26.045) | 25.791±0.104 (p50:25.793) | 25.787±0.050 (p50:25.783) | 25.778±0.068 (p50:25.752) | 25.811±0.090 (p50:25.850) | **-1.01%** (SIG) |
+| Exp B 32K C=16 TPOT (ms) | 5.614±0.086 (2736 tok/s) | 5.537±0.179 (2750 tok/s) | 5.565±0.083 (2748 tok/s) | 5.548±0.091 (2758 tok/s) | 5.561±0.148 (2767 tok/s) | **-1.18%** (BND) |
+| Exp A 32K C=32* TPOT (ms) | 46.648±0.031 (p50:46.661) | 46.237±0.059 (p50:46.224) | 46.213±0.031 (p50:46.216) | 46.200±0.049 (p50:46.196) | 46.214±0.047 (p50:46.233) | **-0.96%** (SIG) |
+| Exp B 32K C=32* TPOT (ms) | 7.685±0.116 (4133 tok/s) | 7.502±0.122 (4236 tok/s) | 7.464±0.130 (4265 tok/s) | 7.542±0.138 (4217 tok/s) | 7.507±0.103 (4238 tok/s) | **-1.86%** (BND) |
+| Exp A 64K C=8 TPOT (ms) | 24.606±0.071 (p50:24.610) | 24.354±0.088 (p50:24.378) | 24.339±0.051 (p50:24.327) | 24.342±0.025 (p50:24.337) | 24.320±0.052 (p50:24.344) | **-1.07%** (SIG) |
+| Exp B 64K C=8 TPOT (ms) | 5.203±0.091 (1497 tok/s) | 5.074±0.101 (1534 tok/s) | 5.090±0.036 (1549 tok/s) | 5.063±0.056 (1553 tok/s) | 5.031±0.045 (1559 tok/s) | **-2.68%** (BND) |
+| Exp A 64K C=16* TPOT (ms) | 45.483±0.020 (p50:45.489) | 45.075±0.044 (p50:45.097) | 45.025±0.045 (p50:45.012) | 45.011±0.043 (p50:45.024) | 45.032±0.030 (p50:45.019) | **-1.04%** (SIG) |
+| Exp B 64K C=16* TPOT (ms) | 5.867±0.111 (2695 tok/s) | 5.562±0.071 (2850 tok/s) | 5.703±0.073 (2778 tok/s) | 5.642±0.087 (2809 tok/s) | 5.580±0.132 (2832 tok/s) | **-3.82%** (BND) |
+| Exp A 64K C=32* TPOT (ms) | 59.460±0.041 (p50:59.445) | 58.951±0.063 (p50:58.975) | 58.919±0.069 (p50:58.908) | 58.943±0.040 (p50:58.944) | 58.940±0.052 (p50:58.957) | **-0.87%** (SIG) |
+| Exp B 64K C=32* TPOT (ms) | 7.685±0.070 (4126 tok/s) | 7.509±0.098 (4233 tok/s) | 7.535±0.107 (4217 tok/s) | 7.444±0.169 (4268 tok/s) | 7.421±0.190 (4289 tok/s) | **-3.13%** (BND) |
+| Exp A 112K C=8* TPOT (ms) | 41.496±2.913 (p50:40.210) | 41.123±2.885 (p50:39.863) | 41.088±2.873 (p50:39.831) | 41.134±3.046 (p50:39.798) | 41.069±2.864 (p50:39.805) | **-0.87%** (BND) |
+| Exp B 112K C=8* TPOT (ms) | 5.344±0.094 (1482 tok/s) | 5.182±0.102 (1530 tok/s) | 5.176±0.103 (1536 tok/s) | 5.155±0.043 (1541 tok/s) | 5.231±0.093 (1520 tok/s) | **-3.53%** (SIG) |
+
+> `*` High-concurrency Exp B rows use extended-output pure-decode captures (`highc_pure_decode_5trials.json`, 6,800–13,440 simultaneous ITL samples/config). Exp A `112K C=1` (`std=0.173 ms`) and `112K C=8` (`std=2.913 ms`) reflect a single-trial long-prefill scheduling tail spike present across all 5 levels (while medians and Exp B stay tight: `std=0.005–0.008 ms` at `112K C=1`).
 
 ## 5. Isolated PyTorch Profiler Breakdown & Blackwell SM103 PDL Overlap Forensics
 
@@ -92,7 +106,7 @@ Both **Exp A (Standard Online E2E)** and **Exp B (Isolated Simultaneous Pure-Dec
 | 112K C8 Opt-1~3 (COOPT=3) | 372.4 | 20.7 | 393.1 | 126.2 | 86.5 | 49.3 | 262.0 | 655.1 | 84/44 | 257.8 |
 | 112K C8 Opt-1~4 (COOPT=4) | 370.5 | 20.7 | 391.2 | 126.6 | 86.5 | 58.7 | 271.8 | 663.1 | 84/44 | 256.3 |
 
-> **Key Micro-Architecture Finding (Why Apparent `SwapAB` Rises `+24 us`):** Per-layer Chrome Trace forensics (`results_v4/pdl_overlap_forensics.json`) prove that on the 8 index-source layers, `SwapAB` is unchanged (`9.20 → 9.25 us`, `gap=+0.04 us`). Exclusively on the **30 consumer layers** where Opt-1a removes `_compute_global_topk`, `SwapAB` directly follows `QNormRope` and triggers **Blackwell Programmatic Dependent Launch (PDL) overlap (`gap = -1.39 us`)**: `SwapAB` launches `1.39 us` early and waits `~0.79 us` at the dependency barrier (inflating apparent `end - start` by `+24 us`), while **true GPU critical-path wall time `QNormRope.end → SwapAB.end` drops from `361.8 → 261.3 us` (`-100.5 us/step`!)**.
+> **Key Micro-Architecture Finding (Why Apparent `SwapAB` Rises `+24 us`):** Per-layer Chrome Trace timestamp forensics (`benchmarks/analyze_pdl_overlap.py` → `results_v4/pdl_overlap_forensics.json` & `.csv`) show that on the 8 index-source layers, `SwapAB` is virtually unchanged (`9.20 → 9.25 us`, `gap≈+0.04 us`). On the **30 consumer layers** where Opt-1a removes `_compute_global_topk`, `SwapAB` directly follows `QNormRope` with a negative timestamp gap (`gap ≈ -1.39 us`), which is **highly consistent with Blackwell Programmatic Dependent Launch (PDL) overlap**: apparent `SwapAB` self-duration rises by `+24 us`, while critical-path wall time `QNormRope.end → SwapAB.end` drops from `361.8 → 261.3 us` (`-100.5 us/step`).
 
 ## 6. NVTX-Scoped Cold-L2 Nsight Compute (`ncu 13.0`) Hardware Counters
 
@@ -107,6 +121,7 @@ Both **Exp A (Standard Online E2E)** and **Exp B (Isolated Simultaneous Pure-Dec
 | Opt-2 CoOpt Block (112K) | `bishe_block_max_bf16_split_kernel` | 10.59 | 5.9% | 3.6% | 12.3% | 22 | 1,024 B / 32 KiB |
 | Opt-2 Ref FP32 Top2048 | `topk_kernel` | 43.30 | 42.2% | 2.6% | 12.6% | 72 | 185,344 B / 196 KiB |
 | Opt-2 Upstream BF16 Top2048 | `topk_kernel` | 14.66 | 47.5% | 5.5% | 24.1% | 63 | 217,088 B / 228 KiB |
+| Opt-3 Ref Fill | `vectorized_elementwise_kernel` | 4.86 | 24.0% | 0.0% | 6.3% | 16 | 1,024 B / 32 KiB |
 | Opt-3 Ref Remap | `_sparse_topk_remap_kernel` | 6.78 | 12.0% | 43.9% | 5.4% | 24 | 1,024 B / 32 KiB |
 | Opt-3 Ref Slots | `_compute_global_topk_indices_and_l` | 5.76 | 17.1% | 46.9% | 6.0% | 31 | 1,152 B / 32 KiB |
 | Opt-3 CoOpt Fused | `void bishe_fused_remap_and_kv_slot` | 9.44 | 28.0% | 51.8% | 6.2% | 32 | 1,152 B / 32 KiB |
@@ -126,9 +141,9 @@ Both **Exp A (Standard Online E2E)** and **Exp B (Isolated Simultaneous Pure-Dec
 
 1. **Single-CTA high-SMEM radix Top-512 prototype (`archive_legacy/opt3_topk512.cu`)**: Underperformed upstream multi-CTA BF16 DeepSelect under CUDA Graph (`25.5 us` vs `~6.5 us`); archived and excluded from build.
 2. **Exploratory `expand_sort_candidates_2048_cuda` prototype**: Slower than upstream `_expand_candidates_kernel` (`9.93 us` vs `7.76 us`, `0.78×`); not integrated into production.
-3. **Opt-4 512-slot Bitonic Sort**: Saves `1.9–3.4 us/step` on 38-layer `SwapAB` but costs `+9.4–12.5 us/step` to sort, resulting in net negative gain on B300 + NVFP4; kept off by default.
-4. **Amdahl Ceiling on 552B MoE**: Auxiliary sparse-pipeline stages account for ~5%–9% of full 552B step wall time, capping auxiliary-only E2E latency reduction at ~1%–3%.
+3. **Opt-4 512-slot Bitonic Sort**: At the profiler/micro-architecture level, it saves `1.9–3.4 us/step` on 38-layer `SwapAB` at a `+9.4–12.5 us/step` sorting cost (net negative); in 5-trial E2E timing, differences between `COOPT=4` and `COOPT=3` are tiny, mixed-direction, and statistically indistinguishable. Combining micro-level net cost and added complexity, it is kept off by default.
+4. **Modest Full-Model E2E Gain on 552B MoE**: Auxiliary sparse-pipeline stages account for ~5%–9% of full 552B step wall time, so auxiliary-only E2E mean latency reductions across our 12 configs span `~0.4%–3.8%` (mostly `1%–3%`), with Opt-1 alone capturing most of the E2E gain.
 
 ## 9. Verified Artifacts Included (`sparse_coopt/results_v4/`)
 
-- `unit_test_results.json`, `cudagraph_microbench_v4.json`, `ncu_v4_coopt.csv`, `ncu_v4_parsed.json`, `pdl_overlap_forensics.json`, `master_v4_summary.json`, per-level `clean_timing_5trials.json`, `highc_pure_decode_5trials.json`, `accuracy_chat_v4.json`, `pip_freeze.txt`, `gpu_info.csv`.
+- `unit_test_results.json`, `cudagraph_microbench_v4.json`, `ncu_v4_coopt.csv`, `ncu_v4_parsed.json`, `pdl_overlap_forensics.json`, `pdl_overlap_forensics.csv`, `master_v4_summary.json`, per-level `clean_timing_5trials.json`, `highc_pure_decode_5trials.json`, `accuracy_chat_v4.json`, `pip_freeze.txt`, `gpu_info.csv`.

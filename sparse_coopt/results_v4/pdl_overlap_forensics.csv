@@ -1,0 +1,16 @@
+level,trace_workload,steps,src8_swapab_dur_us,src8_prev_gap_us,src8_qnorm_end_to_swapab_end_us,cons30_swapab_dur_us,cons30_prev_gap_us,cons30_slot_kern_dur_us,cons30_qnorm_end_to_swapab_end_us,cons30_top_prev_kernel,step_30_consumer_wall_total_us,step_38_swapab_self_total_us
+COOPT0_Vanilla,PureDecode_64K_C16,85,9.203,0.042,53.092,9.298,0.049,2.344,12.059,_compute_global_topk_indices_and_lens_kernel,361.76,352.57
+COOPT0_Vanilla,PureDecode_64K_C32,81,9.212,0.04,53.339,9.303,0.048,2.349,12.066,_compute_global_topk_indices_and_lens_kernel,361.99,352.78
+COOPT0_Vanilla,PureDecode_112K_C8,91,9.059,0.049,52.835,9.199,0.05,2.299,11.913,_compute_global_topk_indices_and_lens_kernel,357.38,348.45
+COOPT1_Opt1,PureDecode_64K_C16,83,9.245,0.04,54.607,10.068,-1.376,0.0,8.692,void vllm::deepseek_v4_fused_ops::fusedDeepseekV4QNormR,260.76,376.01
+COOPT1_Opt1,PureDecode_64K_C32,82,9.253,0.041,54.687,10.077,-1.383,0.0,8.695,void vllm::deepseek_v4_fused_ops::fusedDeepseekV4QNormR,260.84,376.33
+COOPT1_Opt1,PureDecode_112K_C8,83,9.149,0.058,54.819,9.979,-1.389,0.0,8.59,void vllm::deepseek_v4_fused_ops::fusedDeepseekV4QNormR,257.71,372.56
+COOPT2_Opt1_2,PureDecode_64K_C16,81,9.25,0.047,52.489,10.079,-1.384,0.0,8.694,void vllm::deepseek_v4_fused_ops::fusedDeepseekV4QNormR,260.83,376.36
+COOPT2_Opt1_2,PureDecode_64K_C32,80,9.252,0.048,52.553,10.073,-1.375,0.0,8.698,void vllm::deepseek_v4_fused_ops::fusedDeepseekV4QNormR,260.93,376.21
+COOPT2_Opt1_2,PureDecode_112K_C8,81,9.146,0.056,52.451,9.973,-1.393,0.0,8.58,void vllm::deepseek_v4_fused_ops::fusedDeepseekV4QNormR,257.41,372.36
+COOPT3_Opt1_2_3,PureDecode_64K_C16,82,9.251,0.039,51.383,10.099,-1.39,0.0,8.709,void vllm::deepseek_v4_fused_ops::fusedDeepseekV4QNormR,261.28,377.0
+COOPT3_Opt1_2_3,PureDecode_64K_C32,82,9.24,0.035,51.438,10.106,-1.389,0.0,8.717,void vllm::deepseek_v4_fused_ops::fusedDeepseekV4QNormR,261.5,377.09
+COOPT3_Opt1_2_3,PureDecode_112K_C8,83,9.135,0.047,51.308,9.977,-1.383,0.0,8.594,void vllm::deepseek_v4_fused_ops::fusedDeepseekV4QNormR,257.82,372.4
+COOPT4_Opt1_2_3_4,PureDecode_64K_C16,71,9.173,0.032,53.274,10.033,-1.384,0.0,8.649,void vllm::deepseek_v4_fused_ops::fusedDeepseekV4QNormR,259.46,374.37
+COOPT4_Opt1_2_3_4,PureDecode_64K_C32,82,9.155,0.038,52.828,10.014,-1.388,0.0,8.626,void vllm::deepseek_v4_fused_ops::fusedDeepseekV4QNormR,258.79,373.67
+COOPT4_Opt1_2_3_4,PureDecode_112K_C8,81,9.077,0.053,52.528,9.93,-1.386,0.0,8.544,void vllm::deepseek_v4_fused_ops::fusedDeepseekV4QNormR,256.32,370.51
