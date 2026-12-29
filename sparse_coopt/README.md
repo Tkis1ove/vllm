@@ -84,7 +84,7 @@ All **12 tested configurations** for both **Exp A (Standard Online E2E)** and **
 | Exp A 112K C=8* TPOT (ms) | 41.496±2.913 (p50:40.210) | 41.123±2.885 (p50:39.863) | 41.088±2.873 (p50:39.831) | 41.134±3.046 (p50:39.798) | 41.069±2.864 (p50:39.805) | **-0.87%** (BND) |
 | Exp B 112K C=8* TPOT (ms) | 5.344±0.094 (1482 tok/s) | 5.182±0.102 (1530 tok/s) | 5.176±0.103 (1536 tok/s) | 5.155±0.043 (1541 tok/s) | 5.231±0.093 (1520 tok/s) | **-3.53%** (CI-SEP) |
 
-> `*` High-concurrency Exp B rows use extended-output pure-decode captures (`highc_pure_decode_5trials.json`, 6,800–13,440 simultaneous ITL samples/config). Exp A `112K C=1` (`std=0.173 ms`) and `112K C=8` (`std=2.913 ms`) reflect a single-trial long-prefill scheduling tail spike present across all 5 levels (while medians and Exp B stay tight: `std=0.005–0.013 ms` across C0..C4 at `112K C=1`).
+> `*` marks the four high-concurrency configurations (32K/C32, 64K/C16, 64K/C32, 112K/C8). For these, Exp B rows use extended-output pure-decode captures (`highc_pure_decode_5trials.json`, 6,800–13,440 simultaneous ITL samples/config), while Exp A rows remain from the standard online scan. Exp A `112K C=1` (`std=0.173 ms`) and `112K C=8` (`std=2.913 ms`) reflect a single-trial long-prefill scheduling tail spike present across all 5 levels (while medians and Exp B stay tight: `std=0.005–0.013 ms` across C0..C4 at `112K C=1`).
 
 ## 5. Isolated PyTorch Profiler Breakdown & Blackwell SM103 PDL Overlap Forensics
 
